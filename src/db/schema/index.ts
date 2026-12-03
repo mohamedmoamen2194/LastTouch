@@ -58,7 +58,7 @@ export type ThemeName = (typeof THEMES)[number];
 export const SUBSCRIPTION_PLANS = ["free", "pro", "ai", "enterprise"] as const;
 export type SubscriptionPlan = (typeof SUBSCRIPTION_PLANS)[number];
 
-export const SUBSCRIPTION_STATUSES = ["active", "trial", "expired", "cancelled", "grace"] as const;
+export const SUBSCRIPTION_STATUSES = ["active", "trial", "expired", "cancelled", "grace", "pending"] as const;
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 
 export const BILLING_PERIODS = ["monthly", "semiannual", "annual"] as const;
@@ -900,7 +900,38 @@ export const subscriptions = pgTable(
     createdAt,
     updatedAt,
   },
-  (t) => [uniqueIndex("subscriptions_tenant_unique").on(t.tenantId)]
+(t) => [uniqueIndex("subscriptions_tenant_unique").on(t.tenantId)]
+  );
+
+export const SUBSCRIPTION_REQUEST_STATUSES = ["pending", "approved", "rejected"] as const;
+export type SubscriptionRequestStatus = (typeof SUBSCRIPTION_REQUEST_STATUSES)[number];
+
+/**
+ * Subscription requests (receipt upload flow).
+ */
+export const subscriptionRequests = pgTable(
+  "subscription_requests",
+  {
+    id,
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id, { onDelete: "cascade" })
+      .notNull(),
+    plan: subscriptionPlanEnum("plan").notNull(),
+    billingPeriod: billingPeriodEnum("billing_period").default("monthly").notNull(),
+    amount: numeric("amount", { precision: 12, scale: 2 }).default("0").notNull(),
+    receiptUrl: text("receipt_url"),
+    status: varchar("status", { length: 20 }).$type<SubscriptionRequestStatus>().default("pending").notNull(),
+    rejectionReason: text("rejection_reason"),
+    adminNote: text("admin_note"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolvedBy: text("resolved_by"),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    index("subscription_requests_tenant_idx").on(t.tenantId),
+    index("subscription_requests_status_idx").on(t.status),
+  ]
 );
 
 /**

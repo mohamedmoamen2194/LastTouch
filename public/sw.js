@@ -63,6 +63,9 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
   if (url.pathname.startsWith("/__clerk/")) return;
+  if (url.pathname.startsWith("/auth/")) return;
+  if (url.pathname.includes("sso-callback")) return;
+  if (url.pathname.startsWith("/oauth/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

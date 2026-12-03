@@ -82,6 +82,10 @@ export async function getSubscriptionState(
 
   if (plan === "free" || !sub) return base;
 
+  if (sub.status === "pending") {
+    return { ...base, hasAccess: false, banner: "unsubscribed", status: "pending" };
+  }
+
   const end = sub.expirationDate ?? sub.renewalDate ?? sub.trialEnd ?? null;
   if (!end) return { ...base, hasAccess: true, banner: "none", endDate: null };
 

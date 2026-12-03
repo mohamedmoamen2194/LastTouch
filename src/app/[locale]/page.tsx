@@ -27,6 +27,7 @@ import { MarketplaceFooter } from "@/components/marketplace/footer";
 import { FilterSelects } from "@/components/marketplace/filter-selects";
 import { StoreCard } from "@/components/marketplace/store-card";
 import { cn } from "@/lib/utils";
+import { InstallAppButton } from "@/components/pwa/install-app-button";
 
 export const dynamic = "force-dynamic";
 
@@ -306,6 +307,9 @@ export default async function MarketplaceHome({
             <QuickRebookRow items={quickRebook} />
             <ForYouRow stores={forYou} locale={locale} />
             <ContinueRow />
+            <div className="mt-6">
+              <InstallAppButton />
+            </div>
           </>
         ) : (
           <>

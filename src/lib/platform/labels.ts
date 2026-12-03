@@ -22,6 +22,8 @@ const STATUSES = [
   "on",
   "off",
   "noSub",
+  "approved",
+  "rejected",
 ] as const;
 const METHODS = ["cash", "card", "wallet", "online", "instapay", "manual"] as const;
 const PERIODS = ["monthly", "semiannual", "annual"] as const;

@@ -710,6 +710,13 @@
     "lockedServicesBody": "اعمل خدمات، وجمّعها في باقات، وحدّد أسعارها لصفحة الحجز — بعد ما تشترك.",
     "lockedEmployeesTitle": "الفريق",
     "lockedEmployeesBody": "ضيف متخصصين، وحدّد ساعات شغلهم، وعلّق عليهم خدمات — بعد ما تشترك.",
+    "startForFree": "ابدأ مجانًا",
+    "basicPlanDescription": "وصول إلى الخطة الأساسية مع جميع المميزات الأساسية.",
+    "requestSubmitted": "تم تقديم طلب الاشتراك. في انتظار الموافقة من المشرف.",
+    "uploadReceipt": "تحميل الإيصال",
+    "cancel": "إلغاء",
+    "submitRequest": "إرسال الطلب",
+    "activated": "تم تفعيل الخطة",
     "error": "الطلب فشل"
   },
   "footer": {
@@ -1506,6 +1513,22 @@
       "days": "{days} يوم",
       "enterprisePerMonth": "· {price}/شهر"
     },
+    "requests": {
+      "title": "طلبات الاشتراك",
+      "subtitle": "حمّل الإيصالات واعتمد أو رفض طلبات الاشتراك.",
+      "tab": "الطلبات ({count})",
+      "business": "المحل",
+      "plan": "الخطة",
+      "amount": "المبلغ",
+      "receipt": "الإيصال",
+      "view": "عرض",
+      "approve": "موافقة",
+      "reject": "رفض"
+    },
+    "actions": {
+      "approve": "موافقة",
+      "reject": "رفض"
+    },
     "tenants": {
       "title": "المحلات ({count})",
       "subtitle": "شوف، عدّل، فعّل / عطّل، أو امسح أي حاجة.",
@@ -1623,6 +1646,10 @@
     "installButton": "تثبيت التطبيق",
     "installInstalled": "LastTouch مثبت بالفعل",
     "installIosHint": "على iPhone أو iPad، اضغط زر المشاركة واختر “إضافة إلى الشاشة الرئيسية” لتثبيت LastTouch.",
+    "notifyTitle": "استعداد للإشعارات",
+    "notifyBody": "اسمح بالإشعارات للحصول على تحديثات مهمة حول حجوزاتك ومواعيدك.",
+    "notifyAllow": "موافق",
+    "notifyLater": "لاحقاً",
     "notificationsTitle": "الإشعارات الفورية",
     "notificationsBody": "استقبل تأكيدات الحجز والتذكيرات فورًا حتى عند إغلاق التطبيق.",
     "enableNotifications": "تفعيل الإشعارات",

@@ -710,6 +710,13 @@
     "lockedServicesBody": "Create services, bundle packages and set prices for your booking page — once you're subscribed.",
     "lockedEmployeesTitle": "Team",
     "lockedEmployeesBody": "Add specialists, set working hours and assign services — once you're subscribed.",
+    "startForFree": "Start for free",
+    "basicPlanDescription": "Access to the Basic plan with all core features.",
+    "requestSubmitted": "Subscription request submitted. Waiting for admin approval.",
+    "uploadReceipt": "Upload receipt",
+    "cancel": "Cancel",
+    "submitRequest": "Submit request",
+    "activated": "Plan activated",
     "error": "Request failed"
   },
   "footer": {
@@ -1405,7 +1412,9 @@
       "no_show": "no show",
       "off": "off",
       "on": "on",
-      "noSub": "no sub"
+      "noSub": "no sub",
+      "approved": "approved",
+      "rejected": "rejected"
     },
     "role": {
       "owner": "owner",
@@ -1505,6 +1514,22 @@
       "noRenew": "no-renew",
       "days": "{days}d",
       "enterprisePerMonth": "· {price}/mo"
+    },
+    "requests": {
+      "title": "Subscription Requests",
+      "subtitle": "Upload receipts and approve/reject subscription requests.",
+      "tab": "Requests ({count})",
+      "business": "Business",
+      "plan": "Plan",
+      "amount": "Amount",
+      "receipt": "Receipt",
+      "view": "View",
+      "approve": "Approve",
+      "reject": "Reject",
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject"
     },
     "tenants": {
       "title": "Tenants ({count})",
@@ -1623,6 +1648,10 @@
     "installButton": "Install app",
     "installInstalled": "LastTouch is installed",
     "installIosHint": "On iPhone or iPad, tap the Share button and choose “Add to Home Screen” to install LastTouch.",
+    "notifyTitle": "Stay updated",
+    "notifyBody": "Allow notifications to get important updates about your bookings and appointments.",
+    "notifyAllow": "Allow",
+    "notifyLater": "Later",
     "notificationsTitle": "Push notifications",
     "notificationsBody": "Get instant booking confirmations and reminders, even when the app is closed.",
     "enableNotifications": "Enable notifications",

@@ -22,7 +22,7 @@ import { StoreCard } from "@/components/marketplace/store-card";
 import { MarketplaceTopbar } from "@/components/marketplace/topbar";
 import { SUPPORT_EMAIL, SUPPORT_EMAIL_HREF, SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_HREF } from "@/components/shared/social-links";
 import { InstallAppButton } from "@/components/pwa/install-app-button";
-import { NotificationPermission } from "@/components/pwa/notification-permission";
+import { NotificationPermissionPrompt } from "@/components/pwa/notification-permission";
 
 export const dynamic = "force-dynamic";
 
@@ -106,7 +106,7 @@ export default async function AccountPage({
             <h3 className="font-bold text-[#091426]">{pt("notificationsTitle")}</h3>
             <p className="mt-0.5 text-xs text-[#45474c]">{pt("notificationsBody")}</p>
             <div className="mt-3">
-              <NotificationPermission />
+              <NotificationPermissionPrompt />
             </div>
           </div>
         </section>

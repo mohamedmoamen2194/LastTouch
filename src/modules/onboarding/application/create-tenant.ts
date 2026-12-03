@@ -1,9 +1,6 @@
 import { db } from "@/db";
 import {
-  employees,
   memberships,
-  serviceCategories,
-  services,
   subscriptions,
   tenants,
   type BusinessType,
@@ -28,8 +25,8 @@ export type CreateTenantInput = {
 };
 
 /**
- * Creates a tenant plus its seed catalog (categories, services, one employee)
- * and an owner membership (spec section 10). Single entrypoint for onboarding.
+ * Creates a tenant with minimal data (no mock services or team members).
+ * The store owner must add these manually or through subscription approval.
  */
 export async function createTenant(input: CreateTenantInput) {
   const name = input.businessName?.trim();
@@ -67,9 +64,6 @@ export async function createTenant(input: CreateTenantInput) {
     active: true,
   });
 
-  // Default free subscription so the plan + renewal dates are always defined.
-  // The trg_tenants_sync_subscription trigger already creates this row on
-  // tenant insert — upsert keeps onboarding safe if it exists.
   await db
     .insert(subscriptions)
     .values({
@@ -79,31 +73,6 @@ export async function createTenant(input: CreateTenantInput) {
       renewalDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     })
     .onConflictDoNothing();
-
-  const catRows = await db
-    .insert(serviceCategories)
-    .values(biz.defaultCategories.map((c) => ({ tenantId: tenant.id, name: c.name, icon: c.icon })))
-    .returning();
-  const firstCat = catRows[0]?.id ?? null;
-
-  await db.insert(services).values(
-    biz.defaultServices.map((s) => ({
-      tenantId: tenant.id,
-      categoryId: firstCat,
-      name: s.name,
-      description: s.description ?? null,
-      durationMinutes: s.durationMinutes,
-      price: s.price,
-    }))
-  );
-
-  // A single starter employee so booking is usable immediately.
-  await db.insert(employees).values({
-    tenantId: tenant.id,
-    firstName: "Team",
-    lastName: "Member",
-    displayName: "Team Member",
-  });
 
   return tenant;
 }
