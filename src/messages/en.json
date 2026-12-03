@@ -1647,6 +1647,7 @@
     "installBody": "Add LastTouch to your home screen for a faster, app-like experience.",
     "installButton": "Install app",
     "installInstalled": "LastTouch is installed",
+    "installThanks": "Thanks for installing! Enjoy LastTouch.",
     "installIosHint": "On iPhone or iPad, tap the Share button and choose \"Add to Home Screen\" to install LastTouch.",
     "notifyTitle": "Stay updated",
     "notifyBody": "Allow notifications to get important updates about your bookings and appointments.",

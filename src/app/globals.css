@@ -120,4 +120,18 @@
   .mp-select:focus {
     outline: none;
   }
+  /* Flip-in confirmation shown after the PWA install completes. */
+  .install-flip {
+    animation: installFlip 0.5s ease-in-out both;
+  }
+  @keyframes installFlip {
+    from {
+      transform: rotateX(90deg);
+      opacity: 0;
+    }
+    to {
+      transform: rotateX(0deg);
+      opacity: 1;
+    }
+  }
 }

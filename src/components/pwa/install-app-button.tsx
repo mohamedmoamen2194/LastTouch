@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Smartphone } from "lucide-react";
+import { Check, Download, Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { getDeferredInstallPrompt, INSTALLED_EVENT, INSTALL_PROMPT_EVENT } from "@/components/pwa/pwa-registrar";
+import {
+  getDeferredInstallPrompt,
+  INSTALLED_EVENT,
+  INSTALL_PROMPT_EVENT,
+} from "@/components/pwa/pwa-registrar";
 
 function isStandalone() {
   if (typeof window === "undefined") return false;
@@ -19,29 +23,33 @@ function isIos() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent);
 }
 
+type Phase = "idle" | "installing" | "thanks" | "hidden";
+
 export function InstallAppButton() {
   const t = useTranslations("pwa");
   const [canInstall, setCanInstall] = useState(false);
-  const [installed, setInstalled] = useState(false);
   const [iosHint, setIosHint] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
 
   useEffect(() => {
     try {
-      setInstalled(isStandalone());
+      if (isStandalone()) {
+        setPhase("hidden");
+        return;
+      }
       setIosHint(isIos());
+      if (getDeferredInstallPrompt()) setCanInstall(true);
 
       const onPrompt = () => setCanInstall(true);
-      const onInstalled = () => {
-        setInstalled(true);
-        setCanInstall(false);
-      };
+      const onInstalled = () => setPhase("thanks");
 
       window.addEventListener(INSTALL_PROMPT_EVENT, onPrompt);
       window.addEventListener(INSTALLED_EVENT, onInstalled);
 
       const media = window.matchMedia("(display-mode: standalone)");
-      const onChange = () => setInstalled(isStandalone());
+      const onChange = () => {
+        if (isStandalone()) setPhase("hidden");
+      };
       media.addEventListener("change", onChange);
 
       return () => {
@@ -49,18 +57,42 @@ export function InstallAppButton() {
         window.removeEventListener(INSTALLED_EVENT, onInstalled);
         media.removeEventListener("change", onChange);
       };
-    } catch (e) {
-      setError(e instanceof Error ? e : new Error("Unknown error"));
+    } catch {
+      setPhase("hidden");
     }
   }, []);
 
-  if (error) return null;
+  // Show the "thanks" confirmation briefly, then remove the banner entirely so
+  // the content below slides up into its place.
+  useEffect(() => {
+    if (phase !== "thanks") return;
+    const timer = setTimeout(() => setPhase("hidden"), 2600);
+    return () => clearTimeout(timer);
+  }, [phase]);
 
-  if (installed) {
+  const install = async () => {
+    const event = getDeferredInstallPrompt();
+    if (!event) return;
+    setPhase("installing");
+    try {
+      await event.prompt();
+      const choice = await event.userChoice;
+      setPhase(choice.outcome === "accepted" ? "thanks" : "idle");
+    } catch {
+      setPhase("idle");
+    }
+  };
+
+  if (phase === "hidden") return null;
+
+  if (phase === "thanks") {
     return (
-      <div className="flex items-center gap-2 rounded-xl bg-[#eef4ee] px-4 py-3 text-sm font-semibold text-[#3f5439]">
-        <Smartphone className="h-4 w-4" />
-        {t("installInstalled")}
+      <div
+        role="status"
+        className="install-flip flex w-full items-center justify-center gap-2 rounded-full bg-[#e1f3e2] px-5 py-3 text-sm font-semibold text-[#1d6e2f]"
+      >
+        <Check className="h-4 w-4" strokeWidth={3} />
+        {t("installThanks")}
       </div>
     );
   }
@@ -69,7 +101,8 @@ export function InstallAppButton() {
 
   if (!canInstall) {
     return (
-      <p className="rounded-xl bg-[#f7f9fb] px-4 py-3 text-xs leading-relaxed text-[#45474c]">
+      <p className="flex w-full items-center gap-2 rounded-full bg-[#f7f9fb] px-5 py-3 text-xs leading-relaxed text-[#45474c]">
+        <Smartphone className="h-4 w-4 shrink-0" />
         {t("installIosHint")}
       </p>
     );
@@ -78,17 +111,9 @@ export function InstallAppButton() {
   return (
     <button
       type="button"
-      onClick={async () => {
-        try {
-          const event = getDeferredInstallPrompt();
-          if (!event) return;
-          await event.prompt();
-          await event.userChoice;
-        } catch {
-          // Ignore install errors
-        }
-      }}
-      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#091426] px-5 py-2.5 text-sm font-semibold text-white"
+      onClick={install}
+      disabled={phase === "installing"}
+      className="mp-solid inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white transition-opacity disabled:opacity-70"
     >
       <Download className="h-4 w-4" />
       {t("installButton")}

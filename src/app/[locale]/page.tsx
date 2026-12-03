@@ -205,6 +205,9 @@ export default async function MarketplaceHome({
           </div>
         </section>
 
+        {/* Install app CTA (full width, matches the search row) */}
+        <InstallAppButton />
+
         {/* Search (instant suggestions + results panel under the bar, no scroll jump) */}
         <section>
           <MarketplaceSearch
@@ -366,10 +369,6 @@ export default async function MarketplaceHome({
         </section>
           </>
         )}
-
-        <div className="mt-6">
-          <InstallAppButton />
-        </div>
       </div>
 
       <MarketplaceFooter locale={locale} />
