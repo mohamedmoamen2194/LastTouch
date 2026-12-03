@@ -710,13 +710,6 @@
     "lockedServicesBody": "Create services, bundle packages and set prices for your booking page — once you're subscribed.",
     "lockedEmployeesTitle": "Team",
     "lockedEmployeesBody": "Add specialists, set working hours and assign services — once you're subscribed.",
-    "startForFree": "Start for free",
-    "basicPlanDescription": "Access to the Basic plan with all core features.",
-    "requestSubmitted": "Subscription request submitted. Waiting for admin approval.",
-    "uploadReceipt": "Upload receipt",
-    "cancel": "Cancel",
-    "submitRequest": "Submit request",
-    "activated": "Plan activated",
     "error": "Request failed"
   },
   "footer": {
@@ -1412,9 +1405,7 @@
       "no_show": "no show",
       "off": "off",
       "on": "on",
-      "noSub": "no sub",
-      "approved": "approved",
-      "rejected": "rejected"
+      "noSub": "no sub"
     },
     "role": {
       "owner": "owner",
@@ -1525,7 +1516,7 @@
       "receipt": "Receipt",
       "view": "View",
       "approve": "Approve",
-      "reject": "Reject",
+      "reject": "Reject"
     },
     "actions": {
       "approve": "Approve",
@@ -1642,12 +1633,12 @@
       "confirmQuick": "Run \"{action}\"?"
     }
   },
-  "pwa": {
+"pwa": {
     "installTitle": "Install LastTouch",
     "installBody": "Add LastTouch to your home screen for a faster, app-like experience.",
     "installButton": "Install app",
     "installInstalled": "LastTouch is installed",
-    "installIosHint": "On iPhone or iPad, tap the Share button and choose “Add to Home Screen” to install LastTouch.",
+    "installIosHint": "On iPhone or iPad, tap the Share button and choose \"Add to Home Screen\" to install LastTouch.",
     "notifyTitle": "Stay updated",
     "notifyBody": "Allow notifications to get important updates about your bookings and appointments.",
     "notifyAllow": "Allow",
