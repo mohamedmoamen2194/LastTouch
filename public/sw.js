@@ -8,9 +8,18 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(OFFLINE_URLS))
+      .then((cache) =>
+        Promise.all(
+          OFFLINE_URLS.map((url) =>
+            fetch(url)
+              .then((response) => {
+                if (response.ok) return cache.put(url, response.clone());
+              })
+              .catch(() => null)
+          )
+        )
+      )
       .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
   );
 });
 
