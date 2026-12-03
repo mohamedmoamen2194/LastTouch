@@ -3,6 +3,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import { NextIntlClientProvider } from "next-intl";
 import { PwaRegistrar } from "@/components/pwa/pwa-registrar";
+import { NotificationPermissionPrompt } from "@/components/pwa/notification-permission";
 
 const HAS_CLERK =
   typeof process !== "undefined" &&
@@ -27,6 +28,7 @@ export function AppProviders({ children, locale, messages }: AppProvidersProps) 
     <NextIntlClientProvider locale={locale} messages={messages} timeZone="Africa/Cairo">
       <PwaRegistrar />
       {children}
+      <NotificationPermissionPrompt />
     </NextIntlClientProvider>
   );
 
