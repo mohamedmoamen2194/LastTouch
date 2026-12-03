@@ -22,6 +22,7 @@ export function getDeferredInstallPrompt(): InstallPromptEvent | null {
  */
 export function PwaRegistrar() {
   useEffect(() => {
+    if (typeof window === "undefined") return;
     if (!("serviceWorker" in navigator)) return;
 
     const register = async () => {
@@ -37,14 +38,22 @@ export function PwaRegistrar() {
     }
 
     const onBeforeInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      deferredInstallPrompt = event as InstallPromptEvent;
-      window.dispatchEvent(new CustomEvent(INSTALL_PROMPT_EVENT));
+      try {
+        event.preventDefault();
+        deferredInstallPrompt = event as InstallPromptEvent;
+        window.dispatchEvent(new CustomEvent(INSTALL_PROMPT_EVENT));
+      } catch {
+        // Ignore errors
+      }
     };
 
     const onInstalled = () => {
-      deferredInstallPrompt = null;
-      window.dispatchEvent(new CustomEvent(INSTALLED_EVENT));
+      try {
+        deferredInstallPrompt = null;
+        window.dispatchEvent(new CustomEvent(INSTALLED_EVENT));
+      } catch {
+        // Ignore errors
+      }
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);

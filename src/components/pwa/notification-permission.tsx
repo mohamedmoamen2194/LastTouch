@@ -19,28 +19,34 @@ export function NotificationPermissionPrompt({ className }: { className?: string
   const t = useTranslations("pwa");
   const [showPrompt, setShowPrompt] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    const checkPermission = () => {
-      if (!hasNotificationPermission()) {
-        setShowPrompt(true);
-      }
-      setChecking(false);
-    };
-
-    if (document.visibilityState === "visible") {
-      checkPermission();
-    } else {
-      const handleVisibilityChange = () => {
-        if (document.visibilityState === "visible") {
-          checkPermission();
+    try {
+      const checkPermission = () => {
+        if (!hasNotificationPermission()) {
+          setShowPrompt(true);
         }
+        setChecking(false);
       };
-      document.addEventListener("visibilitychange", handleVisibilityChange);
-      return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+
+      if (document.visibilityState === "visible") {
+        checkPermission();
+      } else {
+        const handleVisibilityChange = () => {
+          if (document.visibilityState === "visible") {
+            checkPermission();
+          }
+        };
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+        return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e : new Error("Unknown error"));
     }
   }, []);
 
+  if (error) return null;
   if (checking || !showPrompt || hasNotificationPermission()) return null;
 
   return (
@@ -53,9 +59,13 @@ export function NotificationPermissionPrompt({ className }: { className?: string
           <div className="mt-2 flex gap-1.5">
             <button
               onClick={async () => {
-                const granted = await requestNotificationPermission();
-                if (granted) {
-                  setShowPrompt(false);
+                try {
+                  const granted = await requestNotificationPermission();
+                  if (granted) {
+                    setShowPrompt(false);
+                  }
+                } catch {
+                  // Ignore permission errors
                 }
               }}
               className="rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"

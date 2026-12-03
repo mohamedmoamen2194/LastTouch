@@ -24,30 +24,37 @@ export function InstallAppButton() {
   const [canInstall, setCanInstall] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [iosHint, setIosHint] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    setInstalled(isStandalone());
-    setIosHint(isIos());
+    try {
+      setInstalled(isStandalone());
+      setIosHint(isIos());
 
-    const onPrompt = () => setCanInstall(true);
-    const onInstalled = () => {
-      setInstalled(true);
-      setCanInstall(false);
-    };
+      const onPrompt = () => setCanInstall(true);
+      const onInstalled = () => {
+        setInstalled(true);
+        setCanInstall(false);
+      };
 
-    window.addEventListener(INSTALL_PROMPT_EVENT, onPrompt);
-    window.addEventListener(INSTALLED_EVENT, onInstalled);
+      window.addEventListener(INSTALL_PROMPT_EVENT, onPrompt);
+      window.addEventListener(INSTALLED_EVENT, onInstalled);
 
-    const media = window.matchMedia("(display-mode: standalone)");
-    const onChange = () => setInstalled(isStandalone());
-    media.addEventListener("change", onChange);
+      const media = window.matchMedia("(display-mode: standalone)");
+      const onChange = () => setInstalled(isStandalone());
+      media.addEventListener("change", onChange);
 
-    return () => {
-      window.removeEventListener(INSTALL_PROMPT_EVENT, onPrompt);
-      window.removeEventListener(INSTALLED_EVENT, onInstalled);
-      media.removeEventListener("change", onChange);
-    };
+      return () => {
+        window.removeEventListener(INSTALL_PROMPT_EVENT, onPrompt);
+        window.removeEventListener(INSTALLED_EVENT, onInstalled);
+        media.removeEventListener("change", onChange);
+      };
+    } catch (e) {
+      setError(e instanceof Error ? e : new Error("Unknown error"));
+    }
   }, []);
+
+  if (error) return null;
 
   if (installed) {
     return (
@@ -72,10 +79,14 @@ export function InstallAppButton() {
     <button
       type="button"
       onClick={async () => {
-        const event = getDeferredInstallPrompt();
-        if (!event) return;
-        await event.prompt();
-        await event.userChoice;
+        try {
+          const event = getDeferredInstallPrompt();
+          if (!event) return;
+          await event.prompt();
+          await event.userChoice;
+        } catch {
+          // Ignore install errors
+        }
       }}
       className="inline-flex items-center justify-center gap-2 rounded-full bg-[#091426] px-5 py-2.5 text-sm font-semibold text-white"
     >
