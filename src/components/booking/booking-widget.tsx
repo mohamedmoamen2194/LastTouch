@@ -386,7 +386,7 @@ export function BookingWidget({ tenant, themeId, services, packages = [], employ
         setSlots(json.data.slots as Slot[]);
       }
     } catch {
-      setError("Something went wrong");
+      setError(t("error"));
       setSlots([]);
     } finally {
       setLoadingSlots(false);
@@ -661,7 +661,7 @@ export function BookingWidget({ tenant, themeId, services, packages = [], employ
       setDone(true);
       clearPersisted();
     } catch {
-      setError("Something went wrong");
+      setError(t("error"));
     } finally {
       setSubmitting(false);
     }
@@ -816,7 +816,7 @@ export function BookingWidget({ tenant, themeId, services, packages = [], employ
             className="rounded-full px-6 py-3 text-sm font-semibold"
             style={{ border: `1px solid ${theme.outlineVariant}`, color: theme.primary }}
           >
-            {t("stepService") === "Service" ? "My bookings" : "حجوزاتي"}
+            {t("myBookingsCta")}
           </a>
           <button suppressHydrationWarning
             type="button"

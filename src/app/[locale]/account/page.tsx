@@ -21,6 +21,8 @@ import { PaymentsManager } from "@/components/marketplace/payments-manager";
 import { StoreCard } from "@/components/marketplace/store-card";
 import { MarketplaceTopbar } from "@/components/marketplace/topbar";
 import { SUPPORT_EMAIL, SUPPORT_EMAIL_HREF, SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_HREF } from "@/components/shared/social-links";
+import { InstallAppButton } from "@/components/pwa/install-app-button";
+import { NotificationPermission } from "@/components/pwa/notification-permission";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,7 @@ export default async function AccountPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("client");
+  const pt = await getTranslations("pwa");
 
   let userId: string;
   try {
@@ -92,7 +95,23 @@ export default async function AccountPage({
           </div>
         </section>
 
-        {/* 3 — Payments */}
+        {/* 3 — App & notifications */}
+        <section className="rounded-2xl border border-[#c5c6cd]/60 bg-white p-4 shadow-sm md:p-5">
+          <h2 className="font-bold text-[#091426]">{pt("installTitle")}</h2>
+          <p className="mt-0.5 text-xs text-[#45474c]">{pt("installBody")}</p>
+          <div className="mt-3">
+            <InstallAppButton />
+          </div>
+          <div className="mt-4 border-t border-[#c5c6cd]/50 pt-4">
+            <h3 className="font-bold text-[#091426]">{pt("notificationsTitle")}</h3>
+            <p className="mt-0.5 text-xs text-[#45474c]">{pt("notificationsBody")}</p>
+            <div className="mt-3">
+              <NotificationPermission />
+            </div>
+          </div>
+        </section>
+
+        {/* 4 — Payments */}
         <section className="rounded-2xl border border-[#c5c6cd]/60 bg-white p-4 shadow-sm md:p-5">
           <h2 className="mb-3 font-bold text-[#091426]">{t("paymentsTitle")}</h2>
           <PaymentsManager

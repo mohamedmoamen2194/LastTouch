@@ -146,7 +146,7 @@ export function MachinesManager({ slug, locale, timezone, currency, theme, machi
       body: JSON.stringify(payload),
     });
     const json = await res.json();
-    if (!json.success) throw new Error(json.message ?? "Request failed");
+    if (!json.success) throw new Error(json.message ?? t("requestFailed"));
     return json.data;
   };
 
@@ -205,7 +205,7 @@ export function MachinesManager({ slug, locale, timezone, currency, theme, machi
       setMachines((prev) => (form.id ? prev.map((m) => (m.id === machine.id ? machine : m)) : [...prev, machine]));
       setFormOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save machine");
+      setError(err instanceof Error && err.message ? err.message : t("saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -218,7 +218,7 @@ export function MachinesManager({ slug, locale, timezone, currency, theme, machi
       setMachines((prev) => prev.filter((m) => m.id !== id));
       setPendingDelete(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete machine");
+      setError(err instanceof Error && err.message ? err.message : t("deleteFailed"));
     } finally {
       setBusy(false);
     }
@@ -235,10 +235,10 @@ export function MachinesManager({ slug, locale, timezone, currency, theme, machi
         body,
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Upload failed");
+      if (!json.success) throw new Error(json.message ?? t("uploadFailed"));
       setForm((f) => ({ ...f, imageUrl: json.data.url }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not upload image");
+      setError(err instanceof Error && err.message ? err.message : t("uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -254,7 +254,7 @@ export function MachinesManager({ slug, locale, timezone, currency, theme, machi
       const data = await call("maintenance-list", { machineId: m.id });
       setMaintenance(data.maintenance as MaintenanceRow[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load maintenance");
+      setError(err instanceof Error && err.message ? err.message : t("loadMaintenanceFailed"));
     } finally {
       setLoadingMaintenance(false);
     }
@@ -282,7 +282,7 @@ export function MachinesManager({ slug, locale, timezone, currency, theme, machi
         )
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not schedule maintenance");
+      setError(err instanceof Error && err.message ? err.message : t("scheduleMaintenanceFailed"));
     } finally {
       setBusy(false);
     }
@@ -303,7 +303,7 @@ export function MachinesManager({ slug, locale, timezone, currency, theme, machi
         setMachines((prev) => prev.map((m) => (m.id === machine.id ? machine : m)));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not complete maintenance");
+      setError(err instanceof Error && err.message ? err.message : t("completeMaintenanceFailed"));
     } finally {
       setBusy(false);
     }

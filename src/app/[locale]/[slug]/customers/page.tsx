@@ -50,10 +50,10 @@ export default async function CustomersPage({
             <table className="w-full min-w-[480px] text-sm">
               <thead>
                 <tr className="border-b" style={{ borderColor: theme.outlineVariant, color: theme.onSurfaceVariant }}>
-                  <th className="px-4 py-3 text-left font-medium">Name</th>
-                  <th className="px-4 py-3 text-left font-medium">Phone</th>
-                  <th className="px-4 py-3 text-left font-medium">Visits</th>
-                  <th className="px-4 py-3 text-right font-medium">Spent</th>
+                  <th className="px-4 py-3 text-left font-medium">{t("colName")}</th>
+                  <th className="px-4 py-3 text-left font-medium">{t("phone")}</th>
+                  <th className="px-4 py-3 text-left font-medium">{t("colVisits")}</th>
+                  <th className="px-4 py-3 text-right font-medium">{t("colSpent")}</th>
                 </tr>
               </thead>
               <tbody>

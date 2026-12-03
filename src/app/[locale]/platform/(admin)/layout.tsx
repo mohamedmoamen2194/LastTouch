@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import Link from "next/link";
 import { requirePlatformAdmin } from "@/lib/platform/admin";
 import { PlatformLogoutButton } from "@/components/platform/logout-button";
@@ -17,6 +17,7 @@ export default async function PlatformLayout({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("platform");
 
   // Session read outside try/catch: prerendering an auth gate must bail out
   // to dynamic rendering instead of baking a redirect into static HTML.
@@ -35,11 +36,11 @@ export default async function PlatformLayout({
 
   const base = `/${locale}/platform`;
   const links = [
-    { href: base, label: "Overview" },
-    { href: `${base}/tenants`, label: "Tenants" },
-    { href: `${base}/subscriptions`, label: "Subscriptions" },
-    { href: `${base}/revenue`, label: "Revenue" },
-    { href: `${base}/invoices`, label: "Invoices" },
+    { href: base, label: t("nav.overview") },
+    { href: `${base}/tenants`, label: t("nav.tenants") },
+    { href: `${base}/subscriptions`, label: t("nav.subscriptions") },
+    { href: `${base}/revenue`, label: t("nav.revenue") },
+    { href: `${base}/invoices`, label: t("nav.invoices") },
   ];
 
   return (
@@ -51,8 +52,8 @@ export default async function PlatformLayout({
               L
             </span>
             <div className="leading-tight">
-              <p className="text-sm font-bold">LastTouch · Owner Admin</p>
-              <p className="text-[11px] text-white/60">Owner only — signed in as admin</p>
+              <p className="text-sm font-bold">{t("brand")}</p>
+              <p className="text-[11px] text-white/60">{t("ownerOnly")}</p>
             </div>
           </div>
           <nav className="ms-auto flex flex-wrap items-center gap-1.5">

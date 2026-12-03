@@ -71,12 +71,12 @@ export function ReferralWidget() {
         body: JSON.stringify({ action, referralId }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Failed");
+      if (!json.success) throw new Error(json.message ?? t("errFailed"));
       const fresh = await fetch("/api/client/referrals").then((r) => r.json());
       if (fresh.success) setStats(fresh.data as Stats);
       router.refresh();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Failed");
+      alert(e instanceof Error ? e.message : t("errFailed"));
     } finally {
       setBusyId(null);
     }

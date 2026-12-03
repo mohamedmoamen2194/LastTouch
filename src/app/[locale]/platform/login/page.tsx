@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { hasPlatformSession } from "@/lib/platform/admin";
 import { PlatformLoginForm } from "@/components/platform/login-form";
@@ -16,6 +16,7 @@ export default async function PlatformLoginPage({
   const { locale } = await params;
   const sp = await searchParams;
   setRequestLocale(locale);
+  const t = await getTranslations("platform");
 
   try {
     const { requirePlatformAdmin } = await import("@/lib/platform/admin");
@@ -35,8 +36,8 @@ export default async function PlatformLoginPage({
             L
           </span>
           <div className="leading-tight">
-            <p className="text-sm font-bold text-[#101828]">LastTouch · Owner Admin</p>
-            <p className="text-[11px] text-gray-500">Restricted area</p>
+            <p className="text-sm font-bold text-[#101828]">{t("brand")}</p>
+            <p className="text-[11px] text-gray-500">{t("login.restricted")}</p>
           </div>
         </div>
         <div className="mt-4">

@@ -9,6 +9,7 @@ import { SocialLinks } from "@/components/shared/social-links";
  */
 export async function MarketplaceFooter({ locale }: { locale: string }) {
   const t = await getTranslations("marketplace");
+  const tA = await getTranslations("a11y");
   void locale;
 
   return (
@@ -20,7 +21,7 @@ export async function MarketplaceFooter({ locale }: { locale: string }) {
           <p className="mt-4 text-xs font-bold uppercase tracking-widest text-[#9aa0a6]">{t("footerFollow")}</p>
           <SocialLinks className="mt-2" linkClassName="border border-black/10 bg-white text-[#091426]" />
         </div>
-        <nav aria-label="explore">
+        <nav aria-label={tA("explore")}>
           <p className="text-xs font-bold uppercase tracking-widest text-[#9aa0a6]">{t("footerExplore")}</p>
           <ul className="mt-3 flex flex-col gap-2 text-sm font-medium">
             <li><Link href="/" className="text-[#45474c] hover:text-[#091426]">{t("tabsHome")}</Link></li>
@@ -29,7 +30,7 @@ export async function MarketplaceFooter({ locale }: { locale: string }) {
             <li><Link href="/account" className="text-[#45474c] hover:text-[#091426]">{t("tabsAccount")}</Link></li>
           </ul>
         </nav>
-        <nav aria-label="business">
+        <nav aria-label={tA("business")}>
           <p className="text-xs font-bold uppercase tracking-widest text-[#9aa0a6]">{t("footerBusiness")}</p>
           <ul className="mt-3 flex flex-col gap-2 text-sm font-medium">
             <li><Link href="/partners" className="text-[#45474c] hover:text-[#091426]">{t("openPartners")}</Link></li>

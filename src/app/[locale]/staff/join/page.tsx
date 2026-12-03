@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getOptionalUserId } from "@/lib/auth/session";
 import { getStaffInvitePreview } from "@/modules/staff/application/invites";
 import { JoinInvite } from "@/components/staff/join-invite";
@@ -16,6 +16,7 @@ export default async function StaffJoinPage({
   const { locale } = await params;
   const { code } = await searchParams;
   setRequestLocale(locale);
+  const t = await getTranslations("staffJoin");
 
   const rawCode = Array.isArray(code) ? code[0] : code;
   const invite = rawCode ? await getStaffInvitePreview(rawCode) : null;
@@ -47,9 +48,7 @@ export default async function StaffJoinPage({
           invalidCode={Boolean(rawCode) && !preview}
         />
       </div>
-      <p className="mt-4 text-center text-xs text-[#45474c]">
-        {locale === "ar" ? "دخول آمن للفريق · بدعم من LastTouch" : "Secure team access · Powered by LastTouch"}
-      </p>
+      <p className="mt-4 text-center text-xs text-[#45474c]">{t("secure")}</p>
     </main>
   );
 }

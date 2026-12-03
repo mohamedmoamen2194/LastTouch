@@ -74,7 +74,7 @@ export default async function BookingPage({
     return (
       <main className="flex min-h-screen flex-col" style={{ backgroundColor: theme.background }}>
         <header
-          className="sticky top-0 z-50 border-b border-black/5 bg-white [transform:translateZ(0)] sm:bg-white/70 sm:backdrop-blur-md"
+          className="sticky top-0 z-50 safe-top border-b border-black/5 bg-white [transform:translateZ(0)] sm:bg-white/70 sm:backdrop-blur-md"
         >
           <div className="mx-auto flex h-14 w-full max-w-screen-xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-4 md:px-8">
             <div className="min-w-0 flex-shrink">
@@ -146,7 +146,7 @@ export default async function BookingPage({
       <RecordRecentStore slug={slug} />
       {/* Nav — compact + wrapping-safe on small phones */}
       <header
-        className="sticky top-0 z-50 border-b border-black/5 bg-white [transform:translateZ(0)] sm:bg-white/70 sm:backdrop-blur-md"
+        className="sticky top-0 z-50 safe-top border-b border-black/5 bg-white [transform:translateZ(0)] sm:bg-white/70 sm:backdrop-blur-md"
       >
         <div className="mx-auto w-full max-w-screen-xl px-3 sm:px-4 md:px-8">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2 sm:h-16 sm:flex-nowrap sm:py-0">

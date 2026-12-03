@@ -71,6 +71,10 @@
 }
 
 @layer utilities {
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
   .text-balance {
     text-wrap: balance;
   }

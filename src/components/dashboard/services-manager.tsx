@@ -93,7 +93,7 @@ export function ServicesManager({ slug, locale, theme, services: initial, busine
       body: JSON.stringify(payload),
     });
     const json = await res.json();
-    if (!json.success) throw new Error(json.message ?? "Request failed");
+    if (!json.success) throw new Error(json.message ?? t("error"));
     return json.data as { id: string; active: boolean };
   };
 
@@ -131,7 +131,7 @@ export function ServicesManager({ slug, locale, theme, services: initial, busine
       }
       setModal(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }
@@ -145,7 +145,7 @@ export function ServicesManager({ slug, locale, theme, services: initial, busine
       setServices((prev) => prev.filter((s) => s.id !== id));
       setPendingDelete(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }

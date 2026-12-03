@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarClock, CalendarDays, CheckCircle2, ChevronDown, Clock, ExternalLink, LogIn, LogOut, Star, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { bookingErrorMessage } from "@/lib/i18n/booking-errors";
 
 export type ManageBooking = {
   id: string;
@@ -87,7 +88,7 @@ function ScanPopup({ booking, onClose, onDone }: { booking: ManageBooking; onClo
     if ((SCAN_ERROR_KEYS as readonly string[]).includes(msg)) return t(`scan_${msg}`);
     if (msg === "location_denied") return tb("locationDenied");
     if (msg === "location_unsupported" || msg === "location_unavailable") return tb("locationUnsupported");
-    return msg;
+    return bookingErrorMessage(t, msg);
   };
 
   const submit = async (forcedMode?: "in" | "out") => {
@@ -125,7 +126,7 @@ function ScanPopup({ booking, onClose, onDone }: { booking: ManageBooking; onClo
       if (!json.success) throw new Error(json.message ?? "Failed");
       setRated(true);
       onDone?.();
-    } catch (e) { setRatingError(e instanceof Error ? e.message : "Failed"); }
+    } catch (e) { setRatingError(bookingErrorMessage(t, e instanceof Error ? e.message : null)); }
     finally { setRatingBusy(false); }
   };
 
@@ -181,11 +182,11 @@ function RescheduleBox({ booking, onDone }: { booking: ManageBooking; onDone: ()
     let alive = true;
     setLoading(true); setMsg(null);
     void fetch("/api/client/bookings/slots", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ id: booking.id, date, guestToken: booking.guestToken }) })
-      .then(r=>r.json()).then(j=>{ if(alive){ setSlots(j.success ? (j.data?.slots ?? []) : []); if(!j.success) setMsg(j.message||"Failed"); } })
-      .catch(()=>{ if(alive) setMsg("Failed"); })
+      .then(r=>r.json()).then(j=>{ if(alive){ setSlots(j.success ? (j.data?.slots ?? []) : []); if(!j.success) setMsg(bookingErrorMessage(t, j.message)); } })
+      .catch(()=>{ if(alive) setMsg(t("errFailed")); })
       .finally(()=>{ if(alive) setLoading(false); });
     return ()=>{ alive=false; };
-  }, [booking.id, booking.guestToken, date]);
+  }, [booking.id, booking.guestToken, date, t]);
 
   const pick = async (startTime: string) => {
     setSaving(startTime); setMsg(null);
@@ -194,7 +195,7 @@ function RescheduleBox({ booking, onDone }: { booking: ManageBooking; onDone: ()
       const j = await res.json();
       if (!j.success) throw new Error(j.message || "Failed");
       onDone();
-    } catch(e){ setMsg(e instanceof Error ? e.message : "Failed"); }
+    } catch(e){ setMsg(bookingErrorMessage(t, e instanceof Error ? e.message : null)); }
     finally { setSaving(null); }
   };
 
@@ -233,7 +234,7 @@ export function ManageBookingsList({ bookings, onRefresh, scope="upcoming", show
       const j = await res.json();
       if (!j.success) throw new Error(j.message || "Failed");
       refresh();
-    } catch(e){ setErr(e instanceof Error ? e.message : "Failed"); }
+    } catch(e){ setErr(bookingErrorMessage(t, e instanceof Error ? e.message : null)); }
     finally { setBusyId(null); }
   };
 

@@ -104,7 +104,7 @@ export function PackagesManager({ slug, locale, theme, packages: initial, servic
       body: JSON.stringify(payload),
     });
     const json = await res.json();
-    if (!json.success) throw new Error(json.message ?? "Request failed");
+    if (!json.success) throw new Error(json.message ?? t("error"));
     return json.data as { id: string; active: boolean };
   };
 
@@ -142,7 +142,7 @@ export function PackagesManager({ slug, locale, theme, packages: initial, servic
       }
       setModal(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }
@@ -156,7 +156,7 @@ export function PackagesManager({ slug, locale, theme, packages: initial, servic
       setPackages((prev) => prev.filter((p) => p.id !== id));
       setPendingDelete(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }

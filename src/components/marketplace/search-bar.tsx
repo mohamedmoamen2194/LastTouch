@@ -20,6 +20,7 @@ type Props = {
  */
 export function MarketplaceSearch({ keep = {} }: Props) {
   const t = useTranslations("marketplace");
+  const ta = useTranslations("a11y");
   const router = useRouter();
   const sp = useSearchParams();
   const initialQ = sp.get("q") ?? "";
@@ -137,7 +138,7 @@ export function MarketplaceSearch({ keep = {} }: Props) {
           {value && (
             <button
               type="button"
-              aria-label="clear"
+              aria-label={ta("clear")}
               onClick={() => {
                 setValue("");
                 setSubmitted(null);

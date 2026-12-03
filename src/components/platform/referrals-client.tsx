@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { MessageCircle, X } from "lucide-react";
 
 export type PayoutRow = {
@@ -15,6 +16,8 @@ export type PayoutRow = {
 /** Click a name → popup with user info, WhatsApp chat, mark-paid action. */
 export function ReferralPayoutPopup({ row }: { row: PayoutRow }) {
   const router = useRouter();
+  const t = useTranslations("platform");
+  const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -24,7 +27,7 @@ export function ReferralPayoutPopup({ row }: { row: PayoutRow }) {
   const waHref = waNumber ? `https://wa.me/${waNumber}` : null;
 
   const markPaid = async () => {
-    if (!confirm(`Mark ${row.amount} EGP to ${row.user.name} as paid?`)) return;
+    if (!confirm(t("referral.confirm", { amount: row.amount, name: row.user.name }))) return;
     setBusy(true);
     try {
       const res = await fetch("/api/platform/referrals", {
@@ -33,11 +36,11 @@ export function ReferralPayoutPopup({ row }: { row: PayoutRow }) {
         body: JSON.stringify({ action: "paid", referralId: row.id }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Failed");
+      if (!json.success) throw new Error(json.message ?? t("failed"));
       setOpen(false);
       router.refresh();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Failed");
+      alert(e instanceof Error && e.message ? e.message : t("failed"));
     } finally {
       setBusy(false);
     }
@@ -67,14 +70,17 @@ export function ReferralPayoutPopup({ row }: { row: PayoutRow }) {
               <div>
                 <h3 className="font-bold text-[#101828]">{row.user.name}</h3>
                 <p className="text-xs text-gray-500">
-                  Referred {row.businessName} · {row.amount} EGP ·{" "}
-                  {new Date(row.createdAt).toLocaleDateString()}
+                  {t("referral.meta", {
+                    business: row.businessName,
+                    amount: row.amount,
+                    date: new Date(row.createdAt).toLocaleDateString(),
+                  })}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close"
+                aria-label={tc("close")}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500"
               >
                 <X className="h-4 w-4" />
@@ -82,11 +88,11 @@ export function ReferralPayoutPopup({ row }: { row: PayoutRow }) {
             </div>
             <dl className="mt-4 space-y-2 rounded-xl border border-black/10 p-4 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-gray-500">Phone</dt>
+                <dt className="text-gray-500">{t("referral.phone")}</dt>
                 <dd className="font-semibold tabular-nums" dir="ltr">{row.user.phone ?? "—"}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-gray-500">Email</dt>
+                <dt className="text-gray-500">{t("referral.email")}</dt>
                 <dd className="max-w-[60%] truncate font-semibold" dir="ltr">{row.user.email ?? "—"}</dd>
               </div>
             </dl>
@@ -99,11 +105,11 @@ export function ReferralPayoutPopup({ row }: { row: PayoutRow }) {
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 text-sm font-semibold text-white"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  WhatsApp chat
+                  {t("referral.whatsapp")}
                 </a>
               ) : (
                 <p className="rounded-xl bg-gray-100 px-4 py-2.5 text-center text-xs text-gray-500">
-                  No phone number — WhatsApp unavailable
+                  {t("referral.noPhone")}
                 </p>
               )}
               <button
@@ -112,7 +118,7 @@ export function ReferralPayoutPopup({ row }: { row: PayoutRow }) {
                 onClick={markPaid}
                 className="w-full rounded-full bg-[#0b1526] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
               >
-                Mark as paid
+                {t("referral.markPaid")}
               </button>
             </div>
           </div>

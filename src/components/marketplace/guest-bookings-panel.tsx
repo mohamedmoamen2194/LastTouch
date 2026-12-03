@@ -25,11 +25,11 @@ export function GuestBookingsPanel({ slug, initialScope = "upcoming", showStoreL
       else { body.phone = phone.trim(); body.name = name.trim(); }
       const res = await fetch("/api/client/bookings/lookup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await res.json();
-      if (!j.success) throw new Error(j.message || "Failed");
+      if (!j.success) throw new Error(j.message || t("errFailed"));
       setBookings(j.data?.bookings ?? []);
       setLoaded(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed");
+      setError(e instanceof Error ? e.message : t("errFailed"));
       setBookings([]); setLoaded(true);
     } finally { setBusy(false); }
   };

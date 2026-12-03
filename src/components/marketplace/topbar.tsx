@@ -15,11 +15,12 @@ import { TopbarSignOut } from "@/components/marketplace/topbar-signout";
 export async function MarketplaceTopbar({ signedIn }: { signedIn: boolean }) {
   const t = await getTranslations("marketplace");
   const ta = await getTranslations("auth");
+  const tA = await getTranslations("a11y");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#c5c6cd]/40 bg-white [transform:translateZ(0)] sm:bg-white/80 sm:backdrop-blur-md">
+    <header className="sticky top-0 z-40 safe-top border-b border-[#c5c6cd]/40 bg-white [transform:translateZ(0)] sm:bg-white/80 sm:backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-2 px-4 md:h-16 md:px-8">
-        <Link href="/" aria-label="home">
+        <Link href="/" aria-label={tA("home")}>
           <Logo className="h-5 w-auto md:h-6" />
         </Link>
         <div className="flex items-center gap-2">

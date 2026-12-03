@@ -74,11 +74,11 @@ export function LocationManager({
         body: JSON.stringify({ slug, address: address || null, city: city || null, latitude, longitude }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       setSaved(true);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }

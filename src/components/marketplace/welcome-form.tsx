@@ -43,7 +43,7 @@ export function WelcomeForm({ initialEmail }: { initialEmail: string }) {
         fd.append("file", file);
         const up = await fetch("/api/client/avatar", { method: "POST", body: fd });
         const ujson = await up.json();
-        if (!ujson.success) throw new Error(ujson.message ?? "Upload failed");
+        if (!ujson.success) throw new Error(ujson.message ?? t("uploadFailed"));
       }
       const res = await fetch("/api/client/profile", {
         method: "POST",
@@ -57,10 +57,10 @@ export function WelcomeForm({ initialEmail }: { initialEmail: string }) {
         }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Failed");
+      if (!json.success) throw new Error(json.message ?? t("errFailed"));
       router.push(`/${locale}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed");
+      setError(e instanceof Error ? e.message : t("errFailed"));
     } finally {
       setBusy(false);
     }

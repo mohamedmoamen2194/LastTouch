@@ -139,7 +139,7 @@ export function ProductsManager({ slug, locale, currency, theme, products: initi
       body: JSON.stringify(payload),
     });
     const json = await res.json();
-    if (!json.success) throw new Error(json.message ?? "Request failed");
+    if (!json.success) throw new Error(json.message ?? t("requestFailed"));
     return json.data;
   };
 
@@ -172,7 +172,7 @@ export function ProductsManager({ slug, locale, currency, theme, products: initi
       );
       setModal(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save product");
+      setError(err instanceof Error && err.message ? err.message : t("saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -185,7 +185,7 @@ export function ProductsManager({ slug, locale, currency, theme, products: initi
       setProducts((prev) => prev.filter((p) => p.id !== id));
       setPendingDelete(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete product");
+      setError(err instanceof Error && err.message ? err.message : t("deleteFailed"));
     } finally {
       setBusy(false);
     }
@@ -197,7 +197,7 @@ export function ProductsManager({ slug, locale, currency, theme, products: initi
       const product = data.product as ManagedProduct;
       setProducts((prev) => prev.map((item) => (item.id === product.id ? product : item)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update product");
+      setError(err instanceof Error && err.message ? err.message : t("updateFailed"));
     }
   };
 
@@ -212,10 +212,10 @@ export function ProductsManager({ slug, locale, currency, theme, products: initi
         { method: "POST", body }
       );
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Upload failed");
+      if (!json.success) throw new Error(json.message ?? t("uploadFailed"));
       setForm((f) => ({ ...f, imageUrl: json.data.url }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not upload image");
+      setError(err instanceof Error && err.message ? err.message : t("uploadFailed"));
     } finally {
       setUploading(false);
     }

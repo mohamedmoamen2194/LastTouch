@@ -73,11 +73,11 @@ export function SubscriptionPlans({
         body: JSON.stringify({ slug, plan: PLAN_DB[key], billingPeriod: period.value }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       setDone(true);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(null);
     }

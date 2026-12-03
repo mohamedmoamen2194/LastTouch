@@ -1,8 +1,9 @@
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { invoices, tenants } from "@/db/schema";
 import { formatEGP } from "@/lib/platform/plans";
+import { methodText, statusText } from "@/lib/platform/labels";
 import { ManualInvoiceClient } from "@/components/platform/invoices-client";
 
 import { InvoiceRowActions } from "@/components/platform/admin-forms";
@@ -20,6 +21,7 @@ export default async function InvoicesPage({
   const { locale } = await params;
   const sp = await searchParams;
   setRequestLocale(locale);
+  const t = await getTranslations("platform");
 
   const invRows = await db.select().from(invoices).orderBy(desc(invoices.issueDate)).limit(300);
   const tenantRows = await db.select({ id: tenants.id, businessName: tenants.businessName }).from(tenants);
@@ -47,45 +49,45 @@ export default async function InvoicesPage({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-bold">Invoices ({filtered.length})</h1>
+        <h1 className="text-2xl font-bold">{t("invoices.title", { count: filtered.length })}</h1>
         <p className="mt-1 text-sm text-gray-500">
-          Paid in view: <b className="tabular-nums">{formatEGP(paid)}</b> · add manual payments, fix statuses.
+          {t("invoices.paidInTitle")} <b className="tabular-nums">{formatEGP(paid)}</b> · {t("invoices.paidInHint")}
         </p>
       </div>
 
       <form method="GET" className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={sp.q ?? ""} placeholder="Search number or tenant…" className="min-w-[200px] flex-1 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm" />
+        <input name="q" defaultValue={sp.q ?? ""} placeholder={t("invoices.searchPlaceholder")} className="min-w-[200px] flex-1 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm" />
         <select name="status" defaultValue={sp.status ?? ""} className="mp-select rounded-full border border-gray-300 bg-white px-4 py-2 text-sm">
-          <option value="">All statuses</option>
-          <option value="paid">paid</option>
-          <option value="pending">pending</option>
-          <option value="partial">partial</option>
-          <option value="failed">failed</option>
+          <option value="">{t("allStatuses")}</option>
+          <option value="paid">{t("status.paid")}</option>
+          <option value="pending">{t("status.pending")}</option>
+          <option value="partial">{t("status.partial")}</option>
+          <option value="failed">{t("status.failed")}</option>
         </select>
-        <button className="rounded-full bg-gray-900 px-5 py-2 text-sm font-semibold text-white">Filter</button>
+        <button className="rounded-full bg-gray-900 px-5 py-2 text-sm font-semibold text-white">{t("filter")}</button>
       </form>
 
       <div className="overflow-x-auto rounded-2xl border border-black/10 bg-white shadow-sm">
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead>
             <tr className="border-b text-xs uppercase text-gray-400">
-              <th className="px-4 py-3">Invoice</th>
-              <th className="px-4 py-3">Tenant</th>
-              <th className="px-4 py-3">Amount</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Method</th>
-              <th className="px-4 py-3">Issued</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3">{t("tbl.invoice")}</th>
+              <th className="px-4 py-3">{t("tbl.tenant")}</th>
+              <th className="px-4 py-3">{t("tbl.amount")}</th>
+              <th className="px-4 py-3">{t("tbl.status")}</th>
+              <th className="px-4 py-3">{t("tbl.method")}</th>
+              <th className="px-4 py-3">{t("tbl.issued")}</th>
+              <th className="px-4 py-3">{t("tbl.actions")}</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((r) => (
               <tr key={r.id} className="border-b border-black/5 last:border-0">
                 <td className="px-4 py-2.5 font-mono text-xs">{r.invoiceNumber}<p className="font-sans text-[11px] text-gray-400">{r.plan}</p></td>
-                <td className="px-4 py-2.5 font-semibold">{tenantById.get(r.tenantId) ?? "(deleted)"}</td>
+                <td className="px-4 py-2.5 font-semibold">{tenantById.get(r.tenantId) ?? t("deleted")}</td>
                 <td className="px-4 py-2.5 font-bold tabular-nums">{formatEGP(Number(r.amount ?? 0))}</td>
-                <td className="px-4 py-2.5 text-xs">{r.status}</td>
-                <td className="px-4 py-2.5 text-xs">{r.paymentMethod ?? "—"}</td>
+                <td className="px-4 py-2.5 text-xs">{statusText(t, r.status)}</td>
+                <td className="px-4 py-2.5 text-xs">{r.paymentMethod ? methodText(t, r.paymentMethod) : "—"}</td>
                 <td className="px-4 py-2.5 text-xs tabular-nums">{new Date(r.issueDate).toLocaleDateString()}</td>
                 <td className="px-4 py-2.5">
                     <InvoiceRowActions id={r.id} status={r.status} />
@@ -97,8 +99,8 @@ export default async function InvoicesPage({
       </div>
 
       <div className="rounded-2xl border border-black/10 bg-white p-4">
-        <h2 className="mb-2 font-bold">New manual invoice</h2>
-        <p className="mb-3 text-xs text-gray-500">Cash / Instapay / custom enterprise top-ups — counts toward revenue immediately when marked paid.</p>
+        <h2 className="mb-2 font-bold">{t("invoices.newTitle")}</h2>
+        <p className="mb-3 text-xs text-gray-500">{t("invoices.newHint")}</p>
         <ManualInvoiceClient tenants={allTenants} />
       </div>
     </div>

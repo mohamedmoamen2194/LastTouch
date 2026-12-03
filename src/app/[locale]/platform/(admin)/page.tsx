@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { clientProfiles, referrals, tenants } from "@/db/schema";
 import { getPlatformOverview } from "@/lib/platform/stats";
-import { dbPlanLabel, formatEGP } from "@/lib/platform/plans";
+import { formatEGP } from "@/lib/platform/plans";
+import { planText, statusText, periodText } from "@/lib/platform/labels";
 import { ReferralPayoutPopup } from "@/components/platform/referrals-client";
 
 /** Auth-gated: must render per request, never prerender. */
@@ -27,6 +28,7 @@ export default async function PlatformOverviewPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("platform");
   const o = await getPlatformOverview();
   const base = `/${locale}/platform`;
   const maxBar = Math.max(1, ...o.revenueByMonth.map((r) => r.total));
@@ -52,29 +54,39 @@ export default async function PlatformOverviewPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Platform overview</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Who subscribed, when it ends, and every pound of revenue — live from your database.
-        </p>
+        <h1 className="text-2xl font-bold">{t("overview.title")}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t("overview.subtitle")}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Card label="MRR" value={formatEGP(o.mrr)} sub={`ARR ${formatEGP(o.arr)}`} />
-        <Card label="Collected (paid)" value={formatEGP(o.collected)} sub="Sum of paid invoices" />
-        <Card label="Pending" value={formatEGP(o.pending)} sub="Unpaid invoices" />
-        <Card label="Active subs" value={String(o.activeSubs)} sub={`${o.totalTenants} tenants · ${o.activeTenants} active`} />
-        <Card label="New subs (30d)" value={String(o.newSubs30d)} sub="Created in last 30 days" />
-        <Card label="Expiring (7d)" value={String(o.expiring7d)} sub="Needs renewal attention" />
-        <Card label="Trial" value={String(o.trialSubs)} sub={`Expired ${o.expiredSubs} · Cancelled ${o.cancelledSubs}`} />
-        <Card label="Plans" value={o.planBreakdown.map((p) => `${dbPlanLabel(p.plan as never)}:${p.count}`).join(" · ") || "—"} sub="count per plan" />
+        <Card label={t("overview.mrr")} value={formatEGP(o.mrr)} sub={t("overview.arr", { value: formatEGP(o.arr) })} />
+        <Card label={t("overview.collected")} value={formatEGP(o.collected)} sub={t("overview.collectedSub")} />
+        <Card label={t("overview.pending")} value={formatEGP(o.pending)} sub={t("overview.pendingSub")} />
+        <Card
+          label={t("overview.activeSubs")}
+          value={String(o.activeSubs)}
+          sub={t("overview.activeSubsSub", { tenants: o.totalTenants, active: o.activeTenants })}
+        />
+        <Card label={t("overview.newSubs")} value={String(o.newSubs30d)} sub={t("overview.newSubsSub")} />
+        <Card label={t("overview.expiring7d")} value={String(o.expiring7d)} sub={t("overview.expiring7dSub")} />
+        <Card
+          label={t("overview.trial")}
+          value={String(o.trialSubs)}
+          sub={t("overview.trialSub", { expired: o.expiredSubs, cancelled: o.cancelledSubs })}
+        />
+        <Card
+          label={t("overview.plans")}
+          value={o.planBreakdown.map((p) => `${planText(t, p.plan as never)}:${p.count}`).join(" · ") || "—"}
+          sub={t("overview.plansSub")}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-bold">Revenue — last 12 months (paid invoices)</h2>
+            <h2 className="font-bold">{t("overview.revenueTitle")}</h2>
             <Link href={`${base}/revenue`} className="text-xs font-semibold text-blue-700 hover:underline">
-              Full revenue →
+              {t("overview.revenueLink")}
             </Link>
           </div>
           <div className="flex h-40 items-end gap-1.5">
@@ -92,13 +104,13 @@ export default async function PlatformOverviewPage({
 
         <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-bold">Expiring soon (14d)</h2>
+            <h2 className="font-bold">{t("overview.expiringTitle")}</h2>
             <Link href={`${base}/subscriptions`} className="text-xs font-semibold text-blue-700 hover:underline">
-              All subscriptions →
+              {t("overview.expiringLink")}
             </Link>
           </div>
           {o.expiringSoon.length === 0 ? (
-            <p className="text-sm text-gray-500">Nothing expiring in the next 14 days.</p>
+            <p className="text-sm text-gray-500">{t("overview.expiringEmpty")}</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {o.expiringSoon.map((e) => (
@@ -106,7 +118,11 @@ export default async function PlatformOverviewPage({
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{e.businessName}</p>
                     <p className="text-xs text-gray-500">
-                      {dbPlanLabel(e.plan as never)} · {e.status} · ends {e.expirationDate?.toLocaleDateString()}
+                      {t("overview.endsMeta", {
+                        plan: planText(t, e.plan as never),
+                        status: statusText(t, e.status),
+                        date: e.expirationDate?.toLocaleDateString() ?? "—",
+                      })}
                     </p>
                   </div>
                   <span
@@ -114,7 +130,7 @@ export default async function PlatformOverviewPage({
                       e.daysLeft <= 3 ? "bg-red-100 text-red-700" : e.daysLeft <= 7 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700"
                     }`}
                   >
-                    {e.daysLeft}d left
+                    {t("overview.daysLeft", { days: e.daysLeft })}
                   </span>
                 </li>
               ))}
@@ -126,24 +142,24 @@ export default async function PlatformOverviewPage({
       <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-bold">
-            Referrals — cash requests{" "}
+            {t("overview.referralsTitle")}{" "}
             <span className="text-sm font-medium text-gray-400">
-              ({payoutRows.length} · {formatEGP(payoutTotal)})
+              {t("overview.referralsMeta", { count: payoutRows.length, amount: formatEGP(payoutTotal) })}
             </span>
           </h2>
         </div>
         {payoutRows.length === 0 ? (
-          <p className="text-sm text-gray-500">No pending cash-out requests.</p>
+          <p className="text-sm text-gray-500">{t("overview.referralsEmpty")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead>
                 <tr className="text-xs uppercase text-gray-400">
-                  <th className="py-2 pe-3">User</th>
-                  <th className="py-2 pe-3">Phone</th>
-                  <th className="py-2 pe-3">Store referred</th>
-                  <th className="py-2 pe-3">Amount</th>
-                  <th className="py-2">Date</th>
+                  <th className="py-2 pe-3">{t("tbl.user")}</th>
+                  <th className="py-2 pe-3">{t("tbl.phone")}</th>
+                  <th className="py-2 pe-3">{t("tbl.store")}</th>
+                  <th className="py-2 pe-3">{t("tbl.amount")}</th>
+                  <th className="py-2">{t("tbl.date")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -157,7 +173,7 @@ export default async function PlatformOverviewPage({
                           amount: r.amount,
                           createdAt: new Date(r.createdAt).toISOString(),
                           user: {
-                            name: r.userName ?? "(no name)",
+                            name: r.userName ?? t("overview.noName"),
                             phone: r.userPhone,
                             email: r.userEmail,
                           },
@@ -178,30 +194,30 @@ export default async function PlatformOverviewPage({
 
       <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-bold">Newest subscriptions</h2>
+          <h2 className="font-bold">{t("overview.newestTitle")}</h2>
           <Link href={`${base}/tenants`} className="text-xs font-semibold text-blue-700 hover:underline">
-            All tenants →
+            {t("overview.newestLink")}
           </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="text-xs uppercase text-gray-400">
-                <th className="py-2 pe-3">Business</th>
-                <th className="py-2 pe-3">Plan</th>
-                <th className="py-2 pe-3">Status</th>
-                <th className="py-2 pe-3">Period</th>
-                <th className="py-2 pe-3">Ends</th>
-                <th className="py-2">Started</th>
+                <th className="py-2 pe-3">{t("tbl.business")}</th>
+                <th className="py-2 pe-3">{t("tbl.plan")}</th>
+                <th className="py-2 pe-3">{t("tbl.status")}</th>
+                <th className="py-2 pe-3">{t("tbl.period")}</th>
+                <th className="py-2 pe-3">{t("tbl.ends")}</th>
+                <th className="py-2">{t("tbl.started")}</th>
               </tr>
             </thead>
             <tbody>
               {o.recentSubs.map((s) => (
                 <tr key={s.id} className="border-t border-black/5">
                   <td className="py-2 pe-3 font-semibold">{s.businessName}</td>
-                  <td className="py-2 pe-3">{dbPlanLabel(s.plan as never)}</td>
-                  <td className="py-2 pe-3">{s.status ?? "—"}</td>
-                  <td className="py-2 pe-3">{s.billingPeriod ?? "—"}</td>
+                  <td className="py-2 pe-3">{planText(t, s.plan as never)}</td>
+                  <td className="py-2 pe-3">{statusText(t, s.status)}</td>
+                  <td className="py-2 pe-3">{s.billingPeriod ? periodText(t, s.billingPeriod) : "—"}</td>
                   <td className="py-2 pe-3 tabular-nums">
                     {(s.expirationDate ?? s.renewalDate)?.toLocaleDateString() ?? "—"}
                   </td>

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, CheckCircle2, ChevronDown, Clock, ExternalLink, MapPin, QrCode, Star, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { ClientBooking } from "@/lib/marketplace/client";
+import { bookingErrorMessage } from "@/lib/i18n/booking-errors";
 import { QrScanner } from "@/components/marketplace/qr-scanner";
 
 function dayLabel(date: Date, t: (k: string) => string, locale: string): string {
@@ -58,7 +59,7 @@ function ScanPopup({ booking, onClose }: { booking: ClientBooking; onClose: () =
 
   const mapError = (msg: string): string => {
     if ((SCAN_ERROR_KEYS as readonly string[]).includes(msg)) return t(`scan_${msg}`);
-    return msg;
+    return bookingErrorMessage(t, msg);
   };
 
   const submit = async (qr: string) => {
@@ -246,7 +247,7 @@ export function BookingsList({ bookings, emptyHint, rebook = false }: { bookings
       if (!json.success) throw new Error(json.message ?? "Failed");
       router.refresh();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Failed");
+      alert(bookingErrorMessage(t, e instanceof Error ? e.message : null));
     } finally {
       setBusyId(null);
     }
@@ -268,7 +269,7 @@ export function BookingsList({ bookings, emptyHint, rebook = false }: { bookings
       if (!json.success) throw new Error(json.message ?? "Failed");
       router.refresh();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Failed");
+      alert(bookingErrorMessage(t, e instanceof Error ? e.message : null));
     } finally {
       setBusyId(null);
     }

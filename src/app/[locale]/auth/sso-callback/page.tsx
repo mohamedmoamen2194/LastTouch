@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthenticateWithRedirectCallback } from "@clerk/nextjs";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +18,7 @@ export default async function SSOCallbackPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("auth");
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f9fb] px-4">
@@ -25,7 +26,7 @@ export default async function SSOCallbackPage({
         signInFallbackRedirectUrl={`/${locale}/onboard`}
         signUpFallbackRedirectUrl={`/${locale}/onboard`}
       />
-      <p className="mt-4 text-sm text-[#45474c]">Finishing sign-in…</p>
+      <p className="mt-4 text-sm text-[#45474c]">{t("finishingSignIn")}</p>
     </main>
   );
 }

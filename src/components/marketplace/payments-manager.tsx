@@ -68,7 +68,7 @@ export function PaymentsManager({ initial }: { initial: SavedMethod[] }) {
         }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Failed");
+      if (!json.success) throw new Error(json.message ?? t("errFailed"));
       setMethods((prev) => [...prev, json.data.method as SavedMethod]);
       setNumber("");
       setHolder("");
@@ -76,7 +76,7 @@ export function PaymentsManager({ initial }: { initial: SavedMethod[] }) {
       setOpen(false);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed");
+      setError(e instanceof Error ? e.message : t("errFailed"));
     } finally {
       setBusy(false);
     }

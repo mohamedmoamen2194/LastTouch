@@ -19,6 +19,7 @@ const AUTOPLAY_MS = 5000;
  */
 export function HotDealsCarousel({ deals }: { deals: HotPackage[] }) {
   const t = useTranslations("marketplace");
+  const ta = useTranslations("a11y");
   const locale = useLocale();
   const moneyLocale = locale === "ar" ? "ar-EG" : "en-US";
   const [index, setIndex] = useState(0);
@@ -194,7 +195,7 @@ export function HotDealsCarousel({ deals }: { deals: HotPackage[] }) {
           <div className="pointer-events-none absolute inset-y-0 start-2 flex items-center">
             <button
               type="button"
-              aria-label="previous"
+              aria-label={ta("previous")}
               onClick={() => go(isRtl ? 1 : -1)}
               className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#091426] shadow-md transition-transform active:scale-95"
             >
@@ -204,7 +205,7 @@ export function HotDealsCarousel({ deals }: { deals: HotPackage[] }) {
           <div className="pointer-events-none absolute inset-y-0 end-2 flex items-center">
             <button
               type="button"
-              aria-label="next"
+              aria-label={ta("next")}
               onClick={() => go(isRtl ? -1 : 1)}
               className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#091426] shadow-md transition-transform active:scale-95"
             >
@@ -216,7 +217,7 @@ export function HotDealsCarousel({ deals }: { deals: HotPackage[] }) {
               <button
                 key={d.id}
                 type="button"
-                aria-label={`go to ${i + 1}`}
+                aria-label={ta("goToSlide", { n: i + 1 })}
                 onClick={() => setIndex(i)}
                 className={cn(
                   "h-1.5 rounded-full transition-all",

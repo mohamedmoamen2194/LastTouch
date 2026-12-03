@@ -110,14 +110,14 @@ function locate(): Promise<GeolocationPosition> {
   });
 }
 
-function geoErrorMessage(error: unknown) {
+function geoErrorMessage(error: unknown, t: (k: string) => string) {
   if (error && typeof error === "object" && "code" in error) {
     const code = (error as GeolocationPositionError).code;
-    if (code === 1) return "Allow location access in your browser, then try again.";
-    if (code === 3) return "Getting your location timed out. Move near a window and try again.";
-    return "Could not get your location. Try again.";
+    if (code === 1) return t("locationDenied");
+    if (code === 3) return t("locationTimeout");
+    return t("locationFailedLong");
   }
-  return error instanceof Error ? error.message : "Could not get your location";
+  return error instanceof Error ? error.message : t("locationFailed");
 }
 
 function statusMeta(day: DayView, theme: ThemeTokens, t: (k: string, v?: any) => string) {
@@ -183,7 +183,7 @@ export function WorkerAttendancePanel(props: Props) {
         }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Could not record attendance");
+      if (!json.success) throw new Error(json.message ?? t("recordFailed"));
       if (json.data?.requiresEarlyLeaveConfirm) {
         setEarlyLeave({ minutesEarly: json.data.minutesEarly, shiftEnd: json.data.shiftEnd });
         return;
@@ -191,7 +191,7 @@ export function WorkerAttendancePanel(props: Props) {
       setEarlyLeave(null);
       await refresh();
     } catch (err) {
-      setError(geoErrorMessage(err));
+      setError(geoErrorMessage(err, t));
     } finally {
       setBusy(null);
     }
@@ -212,11 +212,11 @@ export function WorkerAttendancePanel(props: Props) {
         }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Could not submit request");
+      if (!json.success) throw new Error(json.message ?? t("submitFailed"));
       setReqReason("");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not submit request");
+      setError(err instanceof Error && err.message ? err.message : t("submitFailed"));
     } finally {
       setBusy(null);
     }
@@ -233,12 +233,12 @@ export function WorkerAttendancePanel(props: Props) {
         body: JSON.stringify({ dateKey: disputeDate, note: disputeNote }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Could not submit dispute");
+      if (!json.success) throw new Error(json.message ?? t("disputeFailed"));
       setDisputeDate(null);
       setDisputeNote("");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not submit dispute");
+      setError(err instanceof Error && err.message ? err.message : t("disputeFailed"));
     } finally {
       setBusy(null);
     }

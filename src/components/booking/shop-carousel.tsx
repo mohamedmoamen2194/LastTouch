@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ThemeTokens } from "@/config/business-types";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
  * through the images; dots (when more than one) show position.
  */
 export function ShopCarousel({ images, businessName, theme }: Props) {
+  const t = useTranslations("a11y");
   const [index, setIndex] = useState(0);
   const count = images.length;
   if (count === 0) return null;
@@ -34,7 +36,7 @@ export function ShopCarousel({ images, businessName, theme }: Props) {
       >
         <img
           src={images[index]}
-          alt={`${businessName} photo ${index + 1}`}
+          alt={t("photoAlt", { name: businessName, n: index + 1 })}
           decoding="async"
           className="h-full w-full object-cover"
         />
@@ -43,7 +45,7 @@ export function ShopCarousel({ images, businessName, theme }: Props) {
           <button
             type="button"
             onClick={prev}
-            aria-label="Previous photo"
+            aria-label={t("prevPhoto")}
             className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-105"
             style={{ backgroundColor: "rgba(255,255,255,0.9)", color: theme.primary }}
           >
@@ -52,7 +54,7 @@ export function ShopCarousel({ images, businessName, theme }: Props) {
           <button
             type="button"
             onClick={next}
-            aria-label="Next photo"
+            aria-label={t("nextPhoto")}
             className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-105"
             style={{ backgroundColor: "rgba(255,255,255,0.9)", color: theme.primary }}
           >
@@ -68,7 +70,7 @@ export function ShopCarousel({ images, businessName, theme }: Props) {
               key={src}
               type="button"
               onClick={() => setIndex(i)}
-              aria-label={`Go to photo ${i + 1}`}
+              aria-label={t("goToPhoto", { n: i + 1 })}
               className="h-1.5 rounded-full transition-all"
               style={{
                 backgroundColor: i === index ? theme.primary : theme.outlineVariant,

@@ -110,7 +110,7 @@ export function SalesManager({ slug, locale, currency, theme, products: initialP
       body: JSON.stringify(payload),
     });
     const json = await res.json();
-    if (!json.success) throw new Error(json.message ?? "Request failed");
+    if (!json.success) throw new Error(json.message ?? t("failed"));
     return json.data;
   };
 

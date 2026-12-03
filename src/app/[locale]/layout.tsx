@@ -27,15 +27,37 @@ export function generateStaticParams() {
 }
 
 export const metadata = {
-  icons: { icon: "/logo.svg", apple: "/logo.svg" },
+  applicationName: "LastTouch",
+  title: {
+    default: "LastTouch",
+    template: "%s · LastTouch",
+  },
+  description: "LastTouch — bookings, appointments, and business management in one app.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "LastTouch",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    icon: [
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
+  themeColor: "#091426",
+  colorScheme: "light",
 };
 
 const dirs: Record<string, string> = { en: "ltr", ar: "rtl" };

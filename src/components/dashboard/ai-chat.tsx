@@ -52,12 +52,12 @@ export function AiChat({
         body: JSON.stringify({ slug, message: text, history: next.slice(-20) }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       setMessages([...next, { role: "model", text: String(json.data.reply ?? "") }]);
       setPending((json.data.pending as Pending) ?? null);
       setReport((json.data.report as { type: string; days: number; label: string } | null) ?? null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }
@@ -75,7 +75,7 @@ export function AiChat({
       });
       if (!res.ok) {
         const json = await res.json().catch(() => null);
-        throw new Error(json?.message ?? "Request failed");
+        throw new Error(json?.message ?? t("error"));
       }
       const blob = await res.blob();
       const disp = res.headers.get("Content-Disposition") ?? "";
@@ -90,7 +90,7 @@ export function AiChat({
       URL.revokeObjectURL(url);
       setReport(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }
@@ -107,13 +107,13 @@ export function AiChat({
         body: JSON.stringify({ slug, pendingId: pending.pendingId, confirm }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       setMessages((prev) => [
         ...prev,
         { role: "model", text: confirm ? t("consoleDone") : t("consoleDismissed") },
       ]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setPending(null);
       setBusy(false);

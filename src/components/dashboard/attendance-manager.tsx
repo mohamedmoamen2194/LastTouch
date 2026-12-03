@@ -105,11 +105,11 @@ export function AttendanceManager(props: Props) {
         body: JSON.stringify(body),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("requestFailed"));
       router.refresh();
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed");
+      setError(err instanceof Error && err.message ? err.message : t("requestFailed"));
       return false;
     } finally {
       setBusy(null);

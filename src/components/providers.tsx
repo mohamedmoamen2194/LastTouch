@@ -2,6 +2,7 @@
 
 import { ClerkProvider } from "@clerk/nextjs";
 import { NextIntlClientProvider } from "next-intl";
+import { PwaRegistrar } from "@/components/pwa/pwa-registrar";
 
 const HAS_CLERK =
   typeof process !== "undefined" &&
@@ -24,6 +25,7 @@ type AppProvidersProps = {
 export function AppProviders({ children, locale, messages }: AppProvidersProps) {
   const intl = (
     <NextIntlClientProvider locale={locale} messages={messages} timeZone="Africa/Cairo">
+      <PwaRegistrar />
       {children}
     </NextIntlClientProvider>
   );

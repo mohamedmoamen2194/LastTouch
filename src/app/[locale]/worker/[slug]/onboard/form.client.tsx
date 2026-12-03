@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export function WorkerOnboardForm({
   locale,
@@ -19,11 +20,12 @@ export function WorkerOnboardForm({
   employeeRole: string;
 }) {
   const router = useRouter();
+  const t = useTranslations("worker");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const roleLabel =
-    employeeRole === "cashier" ? "Cashier" : employeeRole === "manager" ? "Manager" : "Worker";
+    employeeRole === "cashier" ? t("roleCashier") : employeeRole === "manager" ? t("roleManager") : t("roleWorker");
 
   const firstNameDefault = employeeName.split(" ")[0] || employeeName;
   const lastNameDefault = employeeName.split(" ").slice(1).join(" ") || "";
@@ -50,7 +52,7 @@ export function WorkerOnboardForm({
         body: JSON.stringify(payload),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Could not create account");
+      if (!json.success) throw new Error(json.message ?? t("error"));
 
       const signInUrl = `/${locale}/auth/sign-in?redirect_url=${encodeURIComponent(
         `/${locale}/${slug}/attendance`
@@ -58,7 +60,7 @@ export function WorkerOnboardForm({
       router.replace(signInUrl);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create account");
+      setError(err instanceof Error && err.message ? err.message : t("error"));
       setBusy(false);
     }
   };
@@ -73,14 +75,14 @@ export function WorkerOnboardForm({
             <path d="M2 12l10 5 10-5" />
           </svg>
         </span>
-        <h1 className="text-xl font-bold">Join {tenantName}</h1>
+        <h1 className="text-xl font-bold">{t("join", { tenantName })}</h1>
       </div>
 
       <p className="mt-1 text-sm text-[#45474c]">
-        Create your worker account for {tenantName}.
+        {t("subtitle", { tenantName })}
       </p>
       <p className="mt-0.5 text-xs text-[#45474c]">
-        Role: <span className="font-medium">{roleLabel}</span>
+        {t("roleLabel")} <span className="font-medium">{roleLabel}</span>
       </p>
 
       {error && (
@@ -92,7 +94,7 @@ export function WorkerOnboardForm({
 
         <div>
           <label className="mb-1 block text-xs font-medium text-[#45474c]">
-            First name
+            {t("firstName")}
           </label>
           <input
             name="firstName"
@@ -104,7 +106,7 @@ export function WorkerOnboardForm({
 
         <div>
           <label className="mb-1 block text-xs font-medium text-[#45474c]">
-            Last name
+            {t("lastName")}
           </label>
           <input
             name="lastName"
@@ -115,7 +117,7 @@ export function WorkerOnboardForm({
 
         <div>
           <label className="mb-1 block text-xs font-medium text-[#45474c]">
-            Email address
+            {t("email")}
           </label>
           <input
             name="email"
@@ -128,7 +130,7 @@ export function WorkerOnboardForm({
 
         <div>
           <label className="mb-1 block text-xs font-medium text-[#45474c]">
-            Password
+            {t("password")}
           </label>
           <input
             name="password"
@@ -144,12 +146,12 @@ export function WorkerOnboardForm({
           disabled={busy}
           className="w-full rounded-full bg-[#091426] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
         >
-          {busy ? "Creating account…" : "Create account & join"}
+          {busy ? t("creating") : t("createAndJoin")}
         </button>
       </form>
 
       <p className="mt-4 text-center text-xs text-[#45474c]">
-        This link can be used once and expires in 7 days.
+        {t("linkNote")}
       </p>
     </div>
   );

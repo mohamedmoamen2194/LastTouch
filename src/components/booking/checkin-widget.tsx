@@ -60,10 +60,10 @@ export function CheckinWidget({
         body: JSON.stringify(payload),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       return json.data;
     },
-    [slug],
+    [slug, t],
   );
 
   // Device-aware: if THIS device already has an open visit, offer check-out.

@@ -26,6 +26,7 @@ export function BookingTabs({
   ratings: ReactNode;
 }) {
   const t = useTranslations("booking");
+  const ta = useTranslations("a11y");
   const [tab, setTab] = useState<Tab>("booking");
 
   const items: { key: Tab; label: string; icon: typeof CalendarCheck }[] = [
@@ -57,7 +58,7 @@ export function BookingTabs({
       >
         <nav
           role="tablist"
-          aria-label="booking"
+          aria-label={ta("booking")}
           className="mx-auto flex max-w-xl items-center gap-0.5 rounded-2xl p-1.5 shadow-lg"
           style={{ backgroundColor: theme.primary }}
         >

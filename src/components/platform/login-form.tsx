@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Lock, Mail } from "lucide-react";
 
 /** Owner password form. Email is typed by the user and matched server-side against env. */
 export function PlatformLoginForm({ next }: { next: string }) {
   const router = useRouter();
+  const t = useTranslations("platform");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,11 +26,11 @@ export function PlatformLoginForm({ next }: { next: string }) {
         body: JSON.stringify({ email: email.trim(), password }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Login failed");
+      if (!json.success) throw new Error(json.message ?? t("login.loginFailed"));
       router.push(next);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error && err.message ? err.message : t("login.loginFailed"));
     } finally {
       setBusy(false);
     }
@@ -40,7 +42,7 @@ export function PlatformLoginForm({ next }: { next: string }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <label className="text-xs font-semibold text-gray-500">
-        Email
+        {t("login.email")}
         <span className="relative mt-1 block">
           <Mail className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
@@ -55,7 +57,7 @@ export function PlatformLoginForm({ next }: { next: string }) {
         </span>
       </label>
       <label className="text-xs font-semibold text-gray-500">
-        Password
+        {t("login.password")}
         <span className="relative mt-1 block">
           <Lock className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
 <input
@@ -77,7 +79,7 @@ export function PlatformLoginForm({ next }: { next: string }) {
         disabled={busy || !email.trim() || !password}
         className="rounded-full bg-[#0b1526] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
       >
-        {busy ? "Signing in…" : "Sign in"}
+        {busy ? t("login.signingIn") : t("login.signIn")}
       </button>
     </form>
   );

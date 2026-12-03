@@ -21,7 +21,7 @@ export function MarketplaceToggle({ slug, initial }: { slug: string; initial: bo
         body: JSON.stringify({ slug, marketplaceEnabled: !on }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       setOn(!on);
       router.refresh();
     } catch {

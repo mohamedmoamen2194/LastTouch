@@ -36,6 +36,7 @@ function discountedPrice(base: number, off: number) {
 
 export function PricingSection() {
   const t = useTranslations("pricing");
+  const ta = useTranslations("a11y");
   const locale = useLocale();
   // Match the dashboard plans: Eastern Arabic numerals for AR, Western for EN.
   const moneyLocale = locale === "ar" ? "ar-EG" : "en-US";
@@ -196,7 +197,7 @@ export function PricingSection() {
         <div className="mt-2 flex justify-center gap-3 md:hidden">
           <button
             type="button"
-            aria-label="Previous plan"
+            aria-label={ta("prevPlan")}
             onClick={() => scrollCarousel(-1)}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-[#c5c6cd]/60 bg-white text-[#091426] shadow-sm"
           >
@@ -204,7 +205,7 @@ export function PricingSection() {
           </button>
           <button
             type="button"
-            aria-label="Next plan"
+            aria-label={ta("nextPlan")}
             onClick={() => scrollCarousel(1)}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-[#c5c6cd]/60 bg-white text-[#091426] shadow-sm"
           >

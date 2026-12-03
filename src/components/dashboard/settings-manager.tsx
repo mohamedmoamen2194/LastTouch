@@ -118,11 +118,11 @@ export function SettingsManager({
         body: JSON.stringify({ slug, autoRenew: value }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       setRenewAuto(value);
       router.refresh();
     } catch (e) {
-      setRenewError(e instanceof Error ? e.message : "Request failed");
+      setRenewError(e instanceof Error ? e.message : t("error"));
     } finally {
       setRenewBusy(false);
     }
@@ -140,11 +140,11 @@ export function SettingsManager({
         body: fd,
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Upload failed");
+      if (!json.success) throw new Error(json.message ?? t("uploadFailed"));
       if (kind === "logo") setLogo(json.data.url as string);
       else setImages((json.data.images as string[]) ?? []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Upload failed");
+      setError(e instanceof Error ? e.message : t("uploadFailed"));
     } finally {
       setBusy(false);
     }
@@ -161,10 +161,10 @@ export function SettingsManager({
         body: JSON.stringify({ url: logo }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       setLogo(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }
@@ -180,10 +180,10 @@ export function SettingsManager({
         body: JSON.stringify({ url }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("error"));
       setImages((json.data.images as string[]) ?? []);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setBusy(false);
     }

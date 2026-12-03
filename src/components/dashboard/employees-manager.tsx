@@ -294,10 +294,10 @@ export function EmployeesManager({ slug, locale, theme, employees: initial, serv
         body: JSON.stringify({ id: e.id }),
       });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Request failed");
+      if (!json.success) throw new Error(json.message ?? t("requestFailed"));
       setOverview(json.data as EmployeeOverview);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed");
+      setError(err instanceof Error && err.message ? err.message : t("requestFailed"));
     } finally {
       setLoadingOverview(false);
     }
@@ -349,7 +349,7 @@ export function EmployeesManager({ slug, locale, theme, employees: initial, serv
       body: JSON.stringify(payload),
     });
     const json = await res.json();
-    if (!json.success) throw new Error(json.message ?? "Request failed");
+    if (!json.success) throw new Error(json.message ?? t("requestFailed"));
     return json.data as {
       id: string;
       displayName: string | null;
@@ -430,7 +430,7 @@ export function EmployeesManager({ slug, locale, theme, employees: initial, serv
       }
       setModal(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error && e.message ? e.message : t("requestFailed"));
     } finally {
       setBusy(false);
     }
@@ -444,7 +444,7 @@ export function EmployeesManager({ slug, locale, theme, employees: initial, serv
       setEmployees((prev) => prev.filter((e) => e.id !== id));
       setPendingDelete(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
+      setError(e instanceof Error && e.message ? e.message : t("requestFailed"));
     } finally {
       setBusy(false);
     }

@@ -22,11 +22,11 @@ export function DeleteAccount() {
     try {
       const res = await fetch("/api/client/account", { method: "DELETE" });
       const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Failed");
+      if (!json.success) throw new Error(json.message ?? t("errFailed"));
       await signOut();
       router.push("/");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed");
+      setError(e instanceof Error ? e.message : t("errFailed"));
     } finally {
       setBusy(false);
     }
