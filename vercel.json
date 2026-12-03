@@ -13,11 +13,6 @@
       "path": "/api/reminders/send",
       "schedule": "0 8 * * *",
       "params": { "type": "morning" }
-    },
-    {
-      "path": "/api/reminders/send",
-      "schedule": "*/10 * * * *",
-      "params": { "type": "30min" }
     }
   ]
 }
