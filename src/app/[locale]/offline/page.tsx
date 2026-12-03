@@ -3,10 +3,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { WifiOff } from "lucide-react";
 
 export const dynamic = "error";
+export const revalidate = 0;
 
-export const metadata: Metadata = {
-  title: "Offline",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations("pwa");
+  return {
+    title: t("offlineTitle"),
+  };
+}
 
 export default async function OfflinePage({
   params,
