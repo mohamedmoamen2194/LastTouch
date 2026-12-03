@@ -716,6 +716,8 @@
     "uploadReceipt": "تحميل الإيصال",
     "cancel": "إلغاء",
     "submitRequest": "إرسال الطلب",
+    "uploading": "جارٍ الرفع...",
+    "receiptUploaded": "تم رفع الإيصال",
     "activated": "تم تفعيل الخطة",
     "error": "الطلب فشل"
   },

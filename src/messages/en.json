@@ -710,6 +710,15 @@
     "lockedServicesBody": "Create services, bundle packages and set prices for your booking page — once you're subscribed.",
     "lockedEmployeesTitle": "Team",
     "lockedEmployeesBody": "Add specialists, set working hours and assign services — once you're subscribed.",
+    "startForFree": "Start for free",
+    "basicPlanDescription": "Access the Basic plan with all the core features.",
+    "requestSubmitted": "Subscription request submitted. Awaiting admin approval.",
+    "uploadReceipt": "Upload receipt",
+    "cancel": "Cancel",
+    "submitRequest": "Submit request",
+    "uploading": "Uploading...",
+    "receiptUploaded": "Receipt uploaded",
+    "activated": "Plan activated",
     "error": "Request failed"
   },
   "footer": {

@@ -39,8 +39,8 @@ const postSchema = z.object({
   slug: z.string().min(1),
   plan: z.enum(SUBSCRIPTION_PLANS as unknown as [SubscriptionPlan, ...SubscriptionPlan[]]),
   billingPeriod: z.enum(BILLING_PERIODS as unknown as [BillingPeriod, ...BillingPeriod[]]),
-  amount: z.number().positive().max(100000000),
-  receiptUrl: z.string().url().optional(),
+  amount: z.number().min(0).max(100000000),
+  receiptUrl: z.string().url().nullish(),
 }).refine(
   (data) => !data.receiptUrl || isValidReceiptUrl(data.receiptUrl),
   { message: "Invalid receipt URL - must be a valid image or PDF from an allowed storage provider" }

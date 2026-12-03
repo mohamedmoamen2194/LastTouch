@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Check } from "lucide-react";
+import { Check, Upload } from "lucide-react";
 import type { ThemeTokens } from "@/config/business-types";
 import type { BillingPeriod, SubscriptionPlan } from "@/db/schema";
 
@@ -61,32 +61,52 @@ export function SubscriptionPlans({
   const router = useRouter();
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>(PERIODS[0]);
   const [busy, setBusy] = useState<PlanKey | null>(null);
+  const [startingFree, setStartingFree] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState<string>("");
   const [uploading, setUploading] = useState(false);
+
+  const submitRequest = async (payload: Record<string, unknown>) => {
+    const res = await fetch("/api/tenant/subscription/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message ?? t("error"));
+    setDone(true);
+    setReceiptUrl("");
+    router.refresh();
+  };
+
+  // "Start for free" grants the Basic plan (db "pro") without a receipt.
+  const startFree = async () => {
+    if (!isOwner || startingFree || busy || uploading) return;
+    setStartingFree(true);
+    setError(null);
+    try {
+      await submitRequest({ slug, plan: PLAN_DB.basic, billingPeriod: "monthly", amount: 0 });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("error"));
+    } finally {
+      setStartingFree(false);
+    }
+  };
 
   const choose = async (key: PlanKey) => {
     if (!isOwner || busy || uploading) return;
     setBusy(key);
     setError(null);
     try {
-      const res = await fetch("/api/tenant/subscription/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          slug, 
-          plan: PLAN_DB[key], 
-          billingPeriod: period.value,
-          amount: monthlyPrice(CARDS[key].basePrice, period.off),
-          receiptUrl: receiptUrl || null,
-        }),
-      });
-      const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? t("error"));
-      setDone(true);
-      setReceiptUrl("");
-      router.refresh();
+      const payload = {
+        slug,
+        plan: PLAN_DB[key],
+        billingPeriod: period.value,
+        amount: monthlyPrice(CARDS[key].basePrice, period.off) ?? 0,
+        ...(receiptUrl ? { receiptUrl } : {}),
+      };
+      await submitRequest(payload);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("error"));
     } finally {
@@ -94,22 +114,23 @@ export function SubscriptionPlans({
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, planKey: PlanKey) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, _planKey: PlanKey) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const url = `/api/admin/media?slug=${slug}&kind=image`;
+    setError(null);
     const formData = new FormData();
     formData.append("file", file);
     try {
-      const res = await fetch(url, {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (data.url) setReceiptUrl(data.url);
+      const res = await fetch(
+        `/api/tenant/subscription/receipt?slug=${encodeURIComponent(slug)}`,
+        { method: "POST", body: formData },
+      );
+      const json = await res.json();
+      if (!json.success || !json.data?.url) throw new Error(json.message ?? t("error"));
+      setReceiptUrl(json.data.url as string);
     } catch (err) {
-      console.error("Upload failed", err);
+      setError(err instanceof Error ? err.message : t("error"));
     } finally {
       setUploading(false);
     }
@@ -126,6 +147,16 @@ export function SubscriptionPlans({
             {t("expiredBody")}
           </p>
         </div>
+        {error && (
+          <div className="mb-4 rounded-lg px-4 py-3 text-sm" style={{ backgroundColor: "#ba1a1a", color: "#fff" }}>
+            {error}
+          </div>
+        )}
+        {done && (
+          <div className="mb-4 rounded-lg px-4 py-3 text-sm" style={{ backgroundColor: "#e1f3e2", color: "#1d6e2f" }}>
+            {t("requestSubmitted")}
+          </div>
+        )}
         <SubscriptionPlansList
           slug={slug}
           theme={theme}
@@ -173,12 +204,12 @@ export function SubscriptionPlans({
       <div className="mb-4 rounded-lg border p-4" style={{ borderColor: theme.outlineVariant }}>
         <button
           type="button"
-          onClick={() => choose("basic")}
-          disabled={!isOwner || busy !== null}
-          className="w-full rounded-full px-5 py-3 text-left text-sm font-semibold"
+          onClick={() => startFree()}
+          disabled={!isOwner || startingFree || busy !== null}
+          className="w-full rounded-full px-5 py-3 text-center text-sm font-semibold disabled:opacity-60"
           style={{ backgroundColor: theme.primary, color: theme.onPrimary }}
         >
-          {t("startForFree")}
+          {startingFree ? t("activating") : t("startForFree")}
         </button>
         <p className="mt-1 text-xs" style={{ color: theme.onSurfaceVariant }}>
           {t("basicPlanDescription")}
@@ -349,28 +380,45 @@ function SubscriptionPlansList({
 
             {busy === key && !isCurrent && (
               <div className="mt-4 rounded-lg border p-3" style={{ borderColor: theme.outlineVariant }}>
-                <p className="text-xs font-semibold" style={{ color: theme.onSurfaceVariant }}>
-                  {t("uploadReceipt")}
-                </p>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleFileUpload(e, key)}
-                  disabled={uploading}
-                  className="mt-2"
-                />
+                <label
+                  htmlFor={`receipt-${key}`}
+                  aria-disabled={uploading}
+                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                    uploading ? "pointer-events-none opacity-60" : ""
+                  }`}
+                  style={{
+                    borderColor: theme.primary,
+                    color: theme.primary,
+                    backgroundColor: theme.surfaceContainerLowest,
+                  }}
+                >
+                  <Upload className="h-4 w-4" />
+                  {uploading ? t("uploading") : t("uploadReceipt")}
+                  <input
+                    id={`receipt-${key}`}
+                    type="file"
+                    accept="image/*,application/pdf"
+                    onChange={(e) => handleFileUpload(e, key)}
+                    disabled={uploading}
+                    className="sr-only"
+                  />
+                </label>
                 {receiptUrl && (
-                  <p className="mt-2 text-xs break-all" style={{ color: theme.onSurfaceVariant }}>
-                    {receiptUrl}
+                  <p className="mt-2 flex items-center gap-1 text-xs font-semibold" style={{ color: theme.primary }}>
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                    {t("receiptUploaded")}
                   </p>
                 )}
                 <div className="mt-3 flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setBusy(null)}
+                    onClick={() => {
+                      setBusy(null);
+                      setReceiptUrl("");
+                    }}
                     disabled={uploading}
-                    className="px-3 py-1 text-xs rounded-full"
-                    style={{ backgroundColor: theme.surfaceContainerLowest, color: theme.onSurfaceVariant }}
+                    className="flex-1 rounded-full px-3 py-2 text-xs font-semibold"
+                    style={{ backgroundColor: theme.surfaceContainerHigh, color: theme.onSurfaceVariant }}
                   >
                     {t("cancel")}
                   </button>
@@ -378,7 +426,7 @@ function SubscriptionPlansList({
                     type="button"
                     onClick={() => choose(key)}
                     disabled={!receiptUrl || uploading}
-                    className="px-3 py-1 text-xs rounded-full font-semibold"
+                    className="flex-1 rounded-full px-3 py-2 text-xs font-semibold disabled:opacity-50"
                     style={{ backgroundColor: theme.primary, color: theme.onPrimary }}
                   >
                     {t("submitRequest")}
