@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { WifiOff } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "error";
 
 export const metadata: Metadata = {
   title: "Offline",
