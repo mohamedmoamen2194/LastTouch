@@ -1,6 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { hasPlatformSession } from "@/lib/platform/admin";
 import { PlatformLoginForm } from "@/components/platform/login-form";
 
 export const dynamic = "force-dynamic";
@@ -18,13 +17,17 @@ export default async function PlatformLoginPage({
   setRequestLocale(locale);
   const t = await getTranslations("platform");
 
+  let isAdmin = false;
   try {
     const { requirePlatformAdmin } = await import("@/lib/platform/admin");
     await requirePlatformAdmin();
-    redirect(`/${locale}/platform`);
+    isAdmin = true;
   } catch {
     // not logged in — show the form below
   }
+  // Redirect outside the try/catch: `redirect()` throws NEXT_REDIRECT, which
+  // a catch block would otherwise swallow.
+  if (isAdmin) redirect(`/${locale}/platform`);
 
   const next = sp.next?.startsWith("/") ? sp.next : `/${locale}/platform`;
 

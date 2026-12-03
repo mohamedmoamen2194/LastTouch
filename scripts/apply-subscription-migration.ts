@@ -33,8 +33,8 @@ async function main() {
     `CREATE TABLE IF NOT EXISTS "subscription_requests" (
       "id" uuid DEFAULT gen_random_uuid() PRIMARY KEY,
       "tenant_id" uuid NOT NULL REFERENCES "tenants" ("id") ON DELETE CASCADE,
-      "plan" varchar(20) NOT NULL,
-      "billing_period" varchar(20) DEFAULT 'monthly' NOT NULL,
+      "plan" subscription_plan NOT NULL,
+      "billing_period" billing_period DEFAULT 'monthly' NOT NULL,
       "amount" numeric(12, 2) DEFAULT '0' NOT NULL,
       "receipt_url" text,
       "status" varchar(20) DEFAULT 'pending' NOT NULL,
@@ -46,15 +46,23 @@ async function main() {
       "updated_at" timestamp(3) with time zone DEFAULT NOW() NOT NULL
     )`,
     
+    // Align legacy varchar columns with the enum types used by the schema.
+    `ALTER TABLE "subscription_requests" ALTER COLUMN "plan" TYPE subscription_plan USING "plan"::subscription_plan`,
+    `ALTER TABLE "subscription_requests" ALTER COLUMN "billing_period" DROP DEFAULT`,
+    `ALTER TABLE "subscription_requests" ALTER COLUMN "billing_period" TYPE billing_period USING "billing_period"::billing_period`,
+    `ALTER TABLE "subscription_requests" ALTER COLUMN "billing_period" SET DEFAULT 'monthly'`,
+
     // Create indexes
     `CREATE INDEX IF NOT EXISTS "subscription_requests_tenant_idx" ON "subscription_requests" ("tenant_id")`,
     `CREATE INDEX IF NOT EXISTS "subscription_requests_status_idx" ON "subscription_requests" ("status")`,
-    
-    // Update tenant subscription_plan to match request on creation
+
+    // Update tenant subscription_plan to match request on creation.
+    // NOTE: cast is required when the request column is a plain varchar
+    // (older installs) because tenants.subscription_plan is an enum.
     `CREATE OR REPLACE FUNCTION "trg_subscription_requests_on_insert"()
      RETURNS TRIGGER AS $$
      BEGIN
-       UPDATE "tenants" SET "subscription_plan" = NEW."plan", "updated_at" = NOW()
+       UPDATE "tenants" SET "subscription_plan" = NEW."plan"::subscription_plan, "updated_at" = NOW()
        WHERE "id" = NEW."tenant_id";
        RETURN NEW;
      END;
@@ -71,11 +79,12 @@ async function main() {
       try {
         await sql.unsafe(s);
         console.log("OK:", s.slice(0, 70) + "...");
-      } catch (e: any) {
-        if (e.message?.includes("already exists") || e.message?.includes("IF NOT EXISTS")) {
+      } catch (e) {
+        const message = e instanceof Error ? e.message : String(e);
+        if (message.includes("already exists") || message.includes("IF NOT EXISTS")) {
           console.log("SKIP:", s.slice(0, 60) + "...");
         } else {
-          console.error("ERROR:", s.slice(0, 60), e.message);
+          console.error("ERROR:", s.slice(0, 60), message);
         }
       }
     }

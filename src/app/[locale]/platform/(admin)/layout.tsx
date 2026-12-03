@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Link from "next/link";
 import { requirePlatformAdmin } from "@/lib/platform/admin";
+import { isClerkConfigured } from "@/lib/auth/session";
 import { PlatformLogoutButton } from "@/components/platform/logout-button";
 
 /** Never prerender: every request must check the signed-in admin account. */
@@ -66,7 +67,7 @@ export default async function PlatformLayout({
                 {l.label}
               </Link>
             ))}
-            <PlatformLogoutButton locale={locale} />
+            <PlatformLogoutButton locale={locale} clerkEnabled={isClerkConfigured()} />
           </nav>
         </div>
       </header>
