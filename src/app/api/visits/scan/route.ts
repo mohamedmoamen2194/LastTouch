@@ -7,7 +7,7 @@ import { ValidationAppError, ForbiddenError } from "@/lib/errors";
 import { getOptionalUserId } from "@/lib/auth/session";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { db } from "@/db";
-import { appointments, customers, locations, tenants, visits } from "@/db/schema";
+import { appointmentEmployees, appointments, customers, locations, tenants, visits } from "@/db/schema";
 import {
   addMinutesHm,
   apptDayYmd,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/marketplace/client";
 import { haversineMeters, ATTENDANCE_GEOFENCE_METERS } from "@/modules/attendance/application/attendance";
 import { readGuestBookingToken } from "@/lib/marketplace/guest-access";
+import { sendPushToUser, sendPushToUsers, getTenantOwnerUserIds, getEmployeeUserIds } from "@/lib/push";
 
 const bodySchema = z.object({
   appointmentId: z.string().uuid(),
@@ -101,8 +102,8 @@ export async function POST(req: Request) {
       throw new ValidationAppError("This booking is closed");
     }
 
-    const [tenant] = await db
-      .select({ slug: tenants.slug, timezone: tenants.timezone })
+const [tenant] = await db
+      .select({ slug: tenants.slug, timezone: tenants.timezone, businessName: tenants.businessName })
       .from(tenants)
       .where(eq(tenants.id, appt.tenantId))
       .limit(1);
@@ -149,6 +150,13 @@ export async function POST(req: Request) {
       if (open) {
         return NextResponse.json(ok({ action: "checked_in", status: appt.status, visitId: open.id, already: true }), { status: HttpStatus.Ok });
       }
+const assignedRows = await db.select({ employeeId: appointmentEmployees.employeeId }).from(appointmentEmployees).where(eq(appointmentEmployees.appointmentId, appointmentId)).orderBy(appointmentEmployees.sortOrder);
+      const allIds = [appt.employeeId, ...assignedRows.map((row) => row.employeeId)].filter(Boolean);
+      const assignedEmployeeIds = [...new Set(allIds as string[])];
+      const assignedUserIds = await getEmployeeUserIds(assignedEmployeeIds);
+      const ownerUserIds = await getTenantOwnerUserIds(appt.tenantId);
+      const locale = req.headers.get("accept-language") ?? "";
+      const notificationLocale = locale.toLowerCase().startsWith("ar") ? "ar" : "en";
       if (day !== now.ymd) throw new ValidationAppError("not_today");
       if (now.hm > lateCheckin) throw new ValidationAppError("too_late_checkin");
       const [created] = await db
@@ -169,14 +177,45 @@ export async function POST(req: Request) {
       }
       // keep appointment in upcoming state until check-out; only mark visit checked_in
       if (appt.status === "pending") {
-        await db.update(appointments).set({ status: "confirmed", updatedAt: new Date() }).where(eq(appointments.id, appt.id));
+        await db.update(appointments).set({ status: "confirmed", updatedAt: new Date() }).where(eq(appointments.id, appointmentId));
       }
+
+      for (const userId of assignedUserIds) {
+        void sendPushToUser(userId, {
+          title: "Worker checked in",
+          body: `${tenant.businessName} · ${appt.appointmentDate} ${appt.startTime}`,
+          url: `/${notificationLocale}/${tenant.slug}/appointments`,
+          tag: `check-in-${appointmentId}`,
+        }).catch(() => {
+          // Push delivery must never block the check-in.
+        });
+      }
+
+      for (const userId of ownerUserIds) {
+        void sendPushToUser(userId, {
+          title: "Worker checked in",
+          body: `${tenant.businessName} · ${appt.appointmentDate} ${appt.startTime}`,
+          url: `/${notificationLocale}/${tenant.slug}/dashboard`,
+          tag: `check-in-${appointmentId}`,
+        }).catch(() => {
+          // Push delivery must never block the check-in.
+        });
+      }
+
       return NextResponse.json(ok({ action: "checked_in", status: appt.status === "pending" ? "confirmed" : appt.status, visitId: created.id }), { status: HttpStatus.Ok });
     }
 
     if (day > now.ymd) throw new ValidationAppError("too_early");
     if (day < now.ymd) throw new ValidationAppError("too_late_checkout");
     if (now.hm > checkoutDeadline) throw new ValidationAppError("too_late_checkout");
+
+const assignedRows = await db.select({ employeeId: appointmentEmployees.employeeId }).from(appointmentEmployees).where(eq(appointmentEmployees.appointmentId, appointmentId)).orderBy(appointmentEmployees.sortOrder);
+    const allIds = [appt.employeeId, ...assignedRows.map((row) => row.employeeId)].filter(Boolean);
+    const assignedEmployeeIds = [...new Set(allIds as string[])];
+    const assignedUserIds = await getEmployeeUserIds(assignedEmployeeIds);
+    const ownerUserIds = await getTenantOwnerUserIds(appt.tenantId);
+    const locale = req.headers.get("accept-language") ?? "";
+    const notificationLocale = locale.toLowerCase().startsWith("ar") ? "ar" : "en";
 
     if (open) {
       await db.update(visits).set({ status: "checked_out", checkOutAt: new Date(), updatedAt: new Date() }).where(eq(visits.id, open.id));
@@ -193,6 +232,18 @@ export async function POST(req: Request) {
     }
     await completeAppointment(appt.id);
     const [closed] = await db.select({ id: visits.id }).from(visits).where(and(eq(visits.appointmentId, appointmentId), eq(visits.status, "checked_out"))).orderBy(visits.id).limit(1);
+
+    for (const userId of ownerUserIds) {
+      void sendPushToUser(userId, {
+        title: "Worker checked out",
+        body: `${tenant.businessName} · ${appt.appointmentDate} ${appt.startTime}`,
+        url: `/${notificationLocale}/${tenant.slug}/dashboard`,
+        tag: `check-out-${appointmentId}`,
+      }).catch(() => {
+        // Push delivery must never block the check-out.
+      });
+    }
+
     return NextResponse.json(ok({ action: "checked_out", status: "completed", visitId: closed?.id ?? null }), { status: HttpStatus.Ok });
   });
 }

@@ -14,6 +14,11 @@ import {
 } from "@/modules/appointments/application/appointments";
 import { createStaffAppointment, addServicesToAppointment } from "@/modules/booking/application/staff-bookings";
 import { listTenantServicesForAdmin } from "@/modules/booking/domain/catalog";
+import { sendPushToUser, getTenantOwnerUserIds, getEmployeeUserIds } from "@/lib/push";
+import { db } from "@/db";
+import { appointments, appointmentEmployees, employees } from "@/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
+import type { Locale } from "@/i18n/routing";
 
 const cancelSchema = z.object({
   appointmentId: z.string().uuid(),
@@ -54,12 +59,26 @@ const idSchema = z.object({
   appointmentId: z.string().uuid(),
 });
 
-/**
- * POST /api/admin/appointments
- * Manage a tenant's appointments: cancel / reschedule / confirm /
- * complete / no_show. Runs in the authenticated tenant context and
- * enforces permission + status on the server.
- */
+async function getAssignedEmployeeUserIds(
+  apptId: string,
+  defaultEmployeeId: string | null | undefined
+): Promise<string[]> {
+  const [appt] = await db
+    .select({ employeeId: appointments.employeeId })
+    .from(appointments)
+    .where(eq(appointments.id, apptId));
+
+  const assignedRows = await db
+    .select({ employeeId: appointmentEmployees.employeeId })
+    .from(appointmentEmployees)
+    .where(eq(appointmentEmployees.appointmentId, apptId));
+
+  const allIds = [appt?.employeeId, ...assignedRows.map((r) => r.employeeId)].filter(
+    (id): id is string => Boolean(id)
+  );
+  return getEmployeeUserIds([...new Set(allIds)]);
+}
+
 export async function POST(req: Request) {
   return withApi(async () => {
     const url = new URL(req.url);
@@ -67,7 +86,6 @@ export async function POST(req: Request) {
     if (!slug) throw new ValidationAppError("Missing tenant slug");
 
     const action = url.searchParams.get("action");
-
     const ctx = await getDashboardAccess(slug);
     await assertSubscriptionAccess(ctx.tenantId);
 
@@ -108,9 +126,10 @@ export async function POST(req: Request) {
         homeLongitude: input.data.homeLongitude,
         source: input.data.useCurrentTime ? "walk_in" : "dashboard",
       });
-      return NextResponse.json(ok({ id: result.appointment.id, status: result.appointment.status }, "Appointment added"), {
-        status: HttpStatus.Created,
-      });
+      return NextResponse.json(
+        ok({ id: result.appointment.id, status: result.appointment.status }, "Appointment added"),
+        { status: HttpStatus.Created }
+      );
     }
 
     if (action === "attach-services") {
@@ -125,15 +144,80 @@ export async function POST(req: Request) {
       const body = await readJson<unknown>(req);
       const input = cancelSchema.safeParse(body);
       if (!input.success) throw new ValidationAppError("Invalid cancel request");
+
+      const appt = await db
+        .select()
+        .from(appointments)
+        .where(eq(appointments.id, input.data.appointmentId))
+        .then((r) => r[0]);
+
+      const ownerUserIds = await getTenantOwnerUserIds(ctx.tenantId);
+      const assignedUserIds = await getAssignedEmployeeUserIds(input.data.appointmentId, appt?.employeeId);
+
       const updated = await cancelAppointment(ctx, input.data.appointmentId, input.data.reason);
-      return NextResponse.json(ok({ id: updated.id, status: updated.status }, "Appointment cancelled"));
+
+      const locale = ("ar" in ctx ? "ar" : "en") as Locale;
+
+      for (const userId of assignedUserIds) {
+        void sendPushToUser(userId, {
+          title: "Appointment cancelled",
+          body: `${ctx.businessName} · appointment cancelled`,
+          url: `/${locale}/${ctx.slug}/appointments`,
+          tag: `cancel-${input.data.appointmentId}`,
+        }).catch(() => {});
+      }
+      for (const userId of ownerUserIds) {
+        void sendPushToUser(userId, {
+          title: "Appointment cancelled",
+          body: `${ctx.businessName} · appointment cancelled`,
+          url: `/${locale}/${ctx.slug}/dashboard`,
+          tag: `cancel-${input.data.appointmentId}-owner`,
+        }).catch(() => {});
+      }
+      return NextResponse.json(
+        ok({ id: updated.id, status: updated.status }, "Appointment cancelled")
+      );
     }
 
     if (action === "reschedule") {
       const body = await readJson<unknown>(req);
       const input = rescheduleSchema.safeParse(body);
       if (!input.success) throw new ValidationAppError("Invalid reschedule request");
-      const updated = await rescheduleAppointment(ctx, input.data.appointmentId, input.data.appointmentDate, input.data.startTime);
+
+      const appt = await db
+        .select()
+        .from(appointments)
+        .where(eq(appointments.id, input.data.appointmentId))
+        .then((r) => r[0]);
+
+      const ownerUserIds = await getTenantOwnerUserIds(ctx.tenantId);
+      const assignedUserIds = await getAssignedEmployeeUserIds(input.data.appointmentId, appt?.employeeId);
+
+      const updated = await rescheduleAppointment(
+        ctx,
+        input.data.appointmentId,
+        input.data.appointmentDate,
+        input.data.startTime
+      );
+
+      const locale = ("ar" in ctx ? "ar" : "en") as Locale;
+
+      for (const userId of assignedUserIds) {
+        void sendPushToUser(userId, {
+          title: "Appointment rescheduled",
+          body: `${ctx.businessName} · new: ${input.data.appointmentDate} ${input.data.startTime}`,
+          url: `/${locale}/${ctx.slug}/appointments`,
+          tag: `reschedule-${input.data.appointmentId}`,
+        }).catch(() => {});
+      }
+      for (const userId of ownerUserIds) {
+        void sendPushToUser(userId, {
+          title: "Appointment rescheduled",
+          body: `${ctx.businessName} · client notified`,
+          url: `/${locale}/${ctx.slug}/dashboard`,
+          tag: `reschedule-${input.data.appointmentId}-owner`,
+        }).catch(() => {});
+      }
       return NextResponse.json(
         ok(
           { id: updated.id, appointmentDate: updated.appointmentDate, startTime: updated.startTime },
@@ -163,8 +247,39 @@ export async function POST(req: Request) {
       const body = await readJson<unknown>(req);
       const input = idSchema.safeParse(body);
       if (!input.success) throw new ValidationAppError("Invalid appointment payload");
+
+      const appt = await db
+        .select()
+        .from(appointments)
+        .where(eq(appointments.id, input.data.appointmentId))
+        .then((r) => r[0]);
+
+      const ownerUserIds = await getTenantOwnerUserIds(ctx.tenantId);
+      const assignedUserIds = await getAssignedEmployeeUserIds(input.data.appointmentId, appt?.employeeId);
+
       const updated = await noShowAppointment(ctx, input.data.appointmentId);
-      return NextResponse.json(ok({ id: updated.id, status: updated.status }, "Appointment marked as no-show"));
+
+      const locale = ("ar" in ctx ? "ar" : "en") as Locale;
+
+      for (const userId of assignedUserIds) {
+        void sendPushToUser(userId, {
+          title: "No-show recorded",
+          body: `${ctx.businessName} · appointment no-show`,
+          url: `/${locale}/${ctx.slug}/appointments`,
+          tag: `noshow-${input.data.appointmentId}`,
+        }).catch(() => {});
+      }
+      for (const userId of ownerUserIds) {
+        void sendPushToUser(userId, {
+          title: "No-show recorded",
+          body: `${ctx.businessName} · appointment no-show`,
+          url: `/${locale}/${ctx.slug}/dashboard`,
+          tag: `noshow-${input.data.appointmentId}-owner`,
+        }).catch(() => {});
+      }
+      return NextResponse.json(
+        ok({ id: updated.id, status: updated.status }, "Appointment marked as no-show")
+      );
     }
 
     throw new ValidationAppError("Unknown action");

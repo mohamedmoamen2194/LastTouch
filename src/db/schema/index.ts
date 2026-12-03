@@ -734,6 +734,31 @@ export const notifications = pgTable(
 );
 
 /**
+ * Web push subscriptions for installed PWA clients.
+ */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id,
+    userId: text("user_id").notNull(),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    userAgent: text("user_agent"),
+    locale: varchar("locale", { length: 10 }),
+    failureCount: integer("failure_count").default(0).notNull(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    disabledAt: timestamp("disabled_at", { withTimezone: true }),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    uniqueIndex("push_subscriptions_endpoint_unique").on(t.endpoint),
+    index("push_subscriptions_user_idx").on(t.userId),
+  ]
+);
+
+/**
  * Customer timeline events.
  */
 export const timelineEvents = pgTable(

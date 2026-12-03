@@ -12,6 +12,7 @@ import { eq, inArray } from "drizzle-orm";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { getOptionalUserId } from "@/lib/auth/session";
 import { getClientProfile, upsertClientProfile } from "@/lib/marketplace/client";
+import { sendPushToUser, sendPushToUsers, getTenantOwnerUserIds, getEmployeeUserIds } from "@/lib/push";
 
 const bodySchema = z.object({
   slug: z.string().min(1),
@@ -121,6 +122,49 @@ export async function POST(req: Request) {
           .where(inArray(employees.id, [...new Set(assignments.map((a) => a.employeeId))]))
       : [];
     const workerById = new Map(assignedWorkers.map((w) => [w.id, w]));
+
+    const serviceNames = snapshots.map((service) => service.serviceNameSnapshot).join(", ");
+    const assignedEmployeeIds = [...new Set(assignments.map((assignment) => assignment.employeeId))];
+    const assignedUserIds = await getEmployeeUserIds(assignedEmployeeIds);
+    const ownerUserIds = await getTenantOwnerUserIds(tenant.id);
+    const locale = req.headers.get("accept-language") ?? "";
+    const notificationLocale = locale.toLowerCase().startsWith("ar") ? "ar" : "en";
+
+    if (clientUserId) {
+      void sendPushToUsers(
+        [clientUserId],
+        {
+          title: appt.status === "confirmed" ? "Booking confirmed" : "Booking received",
+          body: `${tenant.businessName} · ${serviceNames} · ${appt.startTime}`,
+          url: `/${notificationLocale}/track/${tenant.slug}?code=${encodeURIComponent(appt.trackingNumber)}`,
+          tag: `booking-${appt.id}`,
+        }
+      ).catch(() => {
+        // Push delivery must never block the booking confirmation.
+      });
+    }
+
+    for (const userId of assignedUserIds) {
+      void sendPushToUser(userId, {
+        title: "New booking",
+        body: `${tenant.businessName} · ${input.data.customer.firstName} · ${serviceNames} · ${appt.startTime}`,
+        url: `/${notificationLocale}/${tenant.slug}/appointments`,
+        tag: `booking-${appt.id}-worker`,
+      }).catch(() => {
+        // Push delivery must never block the booking confirmation.
+      });
+    }
+
+    for (const userId of ownerUserIds) {
+      void sendPushToUser(userId, {
+        title: "New booking",
+        body: `${tenant.businessName} · ${appt.appointmentDate} ${appt.startTime}`,
+        url: `/${notificationLocale}/${tenant.slug}/dashboard`,
+        tag: `booking-${appt.id}-owner`,
+      }).catch(() => {
+        // Push delivery must never block the booking confirmation.
+      });
+    }
 
     return NextResponse.json(
       ok(

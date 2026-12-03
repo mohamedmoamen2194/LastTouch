@@ -18,6 +18,7 @@ const isPublicRoute = createRouteMatcher([
   "/:locale/history",
   "/:locale/privacy",
   "/:locale/terms",
+  "/:locale/offline",
   "/:locale/platform(.*)",
   "/:locale/auth(.*)",
   "/:locale/book(.*)",

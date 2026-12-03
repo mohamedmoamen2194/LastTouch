@@ -1,9 +1,12 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getOptionalUserId } from "@/lib/auth/session";
+import { getUserFirstTenant, tenantHomePath } from "@/lib/tenant/home";
+import { isPlatformAdminByUserId } from "@/lib/platform/admin";
 import { db } from "@/db";
 import { clientFavorites } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -63,6 +66,21 @@ export default async function MarketplaceHome({
   // Independent fetches run concurrently — stores must never wait on auth,
   // and the personal rails must never wait on each other.
   const [allStores, userId] = await Promise.all([listMarketplaceStores(), getOptionalUserId()]);
+
+  if (userId) {
+    const [isPlatformAdmin, home] = await Promise.all([
+      isPlatformAdminByUserId(userId),
+      getUserFirstTenant(userId),
+    ]);
+
+    if (isPlatformAdmin) redirect(`/${locale}/platform`);
+
+    if (home) {
+      const homePath = tenantHomePath(locale, home.slug, home.role);
+      if (homePath !== `/${locale}`) redirect(homePath);
+    }
+  }
+
   const cities = [...new Set(allStores.map((s) => s.city).filter((c): c is string => Boolean(c)))].sort();
 
   const [clientProfile, favRows] = userId

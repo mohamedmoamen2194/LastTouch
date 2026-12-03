@@ -228,7 +228,11 @@
     "arrival_at_home": "Client: at home",
     "arrival_on_my_way": "Client: on the way",
     "arrival_five_min": "Client: 5 min away",
-    "arrival_arrived": "Client: arrived"
+    "arrival_arrived": "Client: arrived",
+    "colName": "Name",
+    "colVisits": "Visits",
+    "colSpent": "Spent",
+    "requestFailed": "Request failed"
   },
   "auth": {
     "signIn": "Sign in",
@@ -240,7 +244,8 @@
     "joinClientTitle": "I'm a client",
     "joinClientBody": "Book appointments, track visits and save favorite stores.",
     "joinBusinessTitle": "I own a business",
-    "joinBusinessBody": "Run your store with booking, customers and analytics."
+    "joinBusinessBody": "Run your store with booking, customers and analytics.",
+    "finishingSignIn": "Finishing sign-in…"
   },
   "services": {
     "add": "Add service",
@@ -266,7 +271,8 @@
     "saved": "Service saved",
     "deleted": "Service deleted",
     "homeVisit": "Home visit",
-    "homeVisitHint": "Delivered at the client's home — clients must add their address when booking."
+    "homeVisitHint": "Delivered at the client's home — clients must add their address when booking.",
+    "error": "Request failed"
   },
   "packages": {
     "title": "Packages",
@@ -296,7 +302,8 @@
     "emptyTitle": "No packages yet",
     "emptyBody": "Create a package to offer bundled services at a fixed price.",
     "homeVisit": "Home visit",
-    "homeVisitHint": "Delivered at the client's home — clients must add their address when booking."
+    "homeVisitHint": "Delivered at the client's home — clients must add their address when booking.",
+    "error": "Request failed"
   },
   "ai": {
     "insightsTitle": "AI Insights",
@@ -315,7 +322,8 @@
     "consoleDismiss": "Dismiss",
     "consoleDone": "Done — action completed.",
     "consoleDismissed": "Dismissed — nothing was changed.",
-    "consoleDownload": "Download report"
+    "consoleDownload": "Download report",
+    "error": "Request failed"
   },
   "checkin": {
     "title": "Check-in",
@@ -332,7 +340,8 @@
     "ratingsTitle": "Ratings",
     "storeRating": "Store rating",
     "noRating": "New",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "error": "Request failed"
   },
   "employees": {
     "title": "Team",
@@ -445,7 +454,8 @@
     "status_confirmed": "Confirmed",
     "status_completed": "Completed",
     "status_cancelled": "Cancelled",
-    "status_no_show": "No-show"
+    "status_no_show": "No-show",
+    "requestFailed": "Request failed"
   },
   "settings": {
     "title": "Settings",
@@ -510,7 +520,9 @@
     "saveLocation": "Save location",
     "saving": "Saving…",
     "useCurrentLocation": "Use my current location",
-    "previewOnMap": "Preview on map"
+    "previewOnMap": "Preview on map",
+    "error": "Request failed",
+    "uploadFailed": "Upload failed"
   },
   "landing": {
     "nav": {
@@ -697,7 +709,8 @@
     "lockedServicesTitle": "Services & packages",
     "lockedServicesBody": "Create services, bundle packages and set prices for your booking page — once you're subscribed.",
     "lockedEmployeesTitle": "Team",
-    "lockedEmployeesBody": "Add specialists, set working hours and assign services — once you're subscribed."
+    "lockedEmployeesBody": "Add specialists, set working hours and assign services — once you're subscribed.",
+    "error": "Request failed"
   },
   "footer": {
     "poweredBy": "Powered by LastTouch",
@@ -784,7 +797,8 @@
     "forBusinessBody": "Run your store on LastTouch — booking, customers and analytics.",
     "listing": "Marketplace listing",
     "visible": "Visible to clients",
-    "hidden": "Hidden from clients"
+    "hidden": "Hidden from clients",
+    "error": "Failed"
   },
   "client": {
     "bookingsTitle": "My bookings",
@@ -935,7 +949,16 @@
     "arrival_five_min": "5 min away",
     "arrival_arrived": "Arrived",
     "cancelCutoff": "Cancellation is available only more than 30 minutes before the appointment.",
-    "done": "Done"
+    "done": "Done",
+    "errFailed": "Failed",
+    "errNotFound": "Booking not found",
+    "errNotAuthorized": "Not authorized",
+    "errCancelBlocked": "This booking can no longer be cancelled",
+    "errUpdateBlocked": "This booking can no longer be updated",
+    "errCannotUpdate": "Cannot update",
+    "errInvalidRequest": "Invalid request",
+    "errUnknownAction": "Unknown action",
+    "uploadFailed": "Upload failed"
   },
   "legal": {
     "privacyTitle": "Privacy Policy",
@@ -1006,7 +1029,12 @@
     "active": "Active",
     "uploadImage": "Upload image",
     "uploading": "Uploading…",
-    "removeImage": "Remove image"
+    "removeImage": "Remove image",
+    "saveFailed": "Could not save product",
+    "deleteFailed": "Could not delete product",
+    "updateFailed": "Could not update product",
+    "uploadFailed": "Could not upload image",
+    "requestFailed": "Request failed"
   },
   "machines": {
     "title": "Machines",
@@ -1054,7 +1082,14 @@
     "active": "Active",
     "uploadImage": "Upload image",
     "uploading": "Uploading…",
-    "removeImage": "Remove image"
+    "removeImage": "Remove image",
+    "saveFailed": "Could not save machine",
+    "deleteFailed": "Could not delete machine",
+    "uploadFailed": "Could not upload image",
+    "loadMaintenanceFailed": "Could not load maintenance",
+    "scheduleMaintenanceFailed": "Could not schedule maintenance",
+    "completeMaintenanceFailed": "Could not complete maintenance",
+    "requestFailed": "Request failed"
   },
   "sales": {
     "title": "Sales",
@@ -1251,7 +1286,14 @@
     "request": "Request",
     "statusPending": "Pending",
     "statusAccepted": "Accepted",
-    "statusRejected": "Rejected"
+    "statusRejected": "Rejected",
+    "locationFailed": "Could not get your location",
+    "locationFailedLong": "Could not get your location. Try again.",
+    "locationDenied": "Allow location access in your browser, then try again.",
+    "locationTimeout": "Getting your location timed out. Move near a window and try again.",
+    "recordFailed": "Could not record attendance",
+    "submitFailed": "Could not submit request",
+    "disputeFailed": "Could not submit dispute"
   },
   "staffJoin": {
     "title": "Staff invite",
@@ -1269,7 +1311,349 @@
     "accept": "Accept invite",
     "joining": "Joining?",
     "acceptError": "Could not accept invite",
-    "secure": "Secure team access ? Powered by LastTouch",
+    "secure": "Secure team access · Powered by LastTouch",
     "teamMember": "Team member"
+  },
+  "a11y": {
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "goToPhoto": "Go to photo {n}",
+    "photoAlt": "{name} photo {n}",
+    "favorite": "Add to favorites",
+    "clear": "Clear",
+    "home": "Home",
+    "explore": "Explore",
+    "business": "Business",
+    "booking": "Booking",
+    "marketplace": "Marketplace",
+    "prevPlan": "Previous plan",
+    "nextPlan": "Next plan",
+    "previous": "Previous",
+    "next": "Next",
+    "goToSlide": "Go to slide {n}",
+    "close": "Close"
+  },
+  "worker": {
+    "join": "Join {tenantName}",
+    "subtitle": "Create your worker account for {tenantName}.",
+    "roleLabel": "Role:",
+    "roleCashier": "Cashier",
+    "roleManager": "Manager",
+    "roleWorker": "Worker",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email address",
+    "password": "Password",
+    "creating": "Creating account…",
+    "createAndJoin": "Create account & join",
+    "linkNote": "This link can be used once and expires in 7 days.",
+    "error": "Could not create account"
+  },
+  "platform": {
+    "brand": "LastTouch · Owner Admin",
+    "ownerOnly": "Owner only — signed in as admin",
+    "logout": "Log out",
+    "failed": "Failed",
+    "filter": "Filter",
+    "allStatuses": "All statuses",
+    "deleted": "(deleted)",
+    "nav": {
+      "overview": "Overview",
+      "tenants": "Tenants",
+      "subscriptions": "Subscriptions",
+      "revenue": "Revenue",
+      "invoices": "Invoices"
+    },
+    "tbl": {
+      "business": "Business",
+      "plan": "Plan",
+      "status": "Status",
+      "period": "Period",
+      "ends": "Ends",
+      "started": "Started",
+      "actions": "Actions",
+      "invoice": "Invoice",
+      "tenant": "Tenant",
+      "amount": "Amount",
+      "method": "Method",
+      "issued": "Issued",
+      "user": "User",
+      "phone": "Phone",
+      "store": "Store referred",
+      "date": "Date",
+      "time": "Time",
+      "price": "Price",
+      "number": "Number",
+      "contact": "Contact",
+      "active": "Active",
+      "left": "Left",
+      "mrr": "MRR",
+      "name": "Name"
+    },
+    "status": {
+      "paid": "paid",
+      "pending": "pending",
+      "partial": "partial",
+      "failed": "failed",
+      "active": "active",
+      "trial": "trial",
+      "grace": "grace",
+      "expired": "expired",
+      "cancelled": "cancelled",
+      "confirmed": "confirmed",
+      "completed": "completed",
+      "no_show": "no show",
+      "off": "off",
+      "on": "on",
+      "noSub": "no sub"
+    },
+    "role": {
+      "owner": "owner",
+      "manager": "manager",
+      "cashier": "cashier",
+      "employee": "employee",
+      "customer": "customer"
+    },
+    "method": {
+      "cash": "cash",
+      "card": "card",
+      "wallet": "wallet",
+      "online": "online",
+      "instapay": "instapay",
+      "manual": "manual"
+    },
+    "period": {
+      "monthly": "monthly",
+      "semiannual": "semiannual",
+      "annual": "annual"
+    },
+    "plan": {
+      "free": "Free",
+      "pro": "Basic",
+      "ai": "AI Growth",
+      "enterprise": "Enterprise"
+    },
+    "planOptions": {
+      "all": "All plans",
+      "free": "Free",
+      "pro": "Basic (pro)",
+      "ai": "AI Growth (ai)",
+      "enterprise": "Enterprise"
+    },
+    "overview": {
+      "title": "Platform overview",
+      "subtitle": "Who subscribed, when it ends, and every pound of revenue — live from your database.",
+      "mrr": "MRR",
+      "arr": "ARR {value}",
+      "collected": "Collected (paid)",
+      "collectedSub": "Sum of paid invoices",
+      "pending": "Pending",
+      "pendingSub": "Unpaid invoices",
+      "activeSubs": "Active subs",
+      "activeSubsSub": "{tenants} tenants · {active} active",
+      "newSubs": "New subs (30d)",
+      "newSubsSub": "Created in last 30 days",
+      "expiring7d": "Expiring (7d)",
+      "expiring7dSub": "Needs renewal attention",
+      "trial": "Trial",
+      "trialSub": "Expired {expired} · Cancelled {cancelled}",
+      "plans": "Plans",
+      "plansSub": "count per plan",
+      "revenueTitle": "Revenue — last 12 months (paid invoices)",
+      "revenueLink": "Full revenue →",
+      "expiringTitle": "Expiring soon (14d)",
+      "expiringLink": "All subscriptions →",
+      "expiringEmpty": "Nothing expiring in the next 14 days.",
+      "endsMeta": "{plan} · {status} · ends {date}",
+      "daysLeft": "{days}d left",
+      "referralsTitle": "Referrals — cash requests",
+      "referralsMeta": "({count} · {amount})",
+      "referralsEmpty": "No pending cash-out requests.",
+      "noName": "(no name)",
+      "newestTitle": "Newest subscriptions",
+      "newestLink": "All tenants →"
+    },
+    "invoices": {
+      "title": "Invoices ({count})",
+      "paidInTitle": "Paid in view:",
+      "paidInHint": "add manual payments, fix statuses.",
+      "searchPlaceholder": "Search number or tenant…",
+      "newTitle": "New manual invoice",
+      "newHint": "Cash / Instapay / custom enterprise top-ups — counts toward revenue immediately when marked paid.",
+      "createInvoice": "Create invoice",
+      "pickTenant": "Pick a tenant",
+      "enterAmount": "Enter an amount"
+    },
+    "revenue": {
+      "title": "Revenue",
+      "subtitle": "Everything you earned — MRR, collected invoices, top payers.",
+      "mrr": "MRR",
+      "arr": "ARR",
+      "thisMonth": "This month",
+      "thisYear": "This year",
+      "allTime": "All-time paid",
+      "pendingLine": "Pending (unpaid) invoices: {amount}",
+      "paidPerMonth": "Paid per month (12m)",
+      "topPayers": "Top payers (all-time)",
+      "topPayersEmpty": "No paid invoices yet.",
+      "latestTitle": "Latest invoices",
+      "manageLink": "Manage invoices →"
+    },
+    "subs": {
+      "title": "Subscriptions ({count})",
+      "subtitle": "Who subscribed, when it ends, quick renew / extend / cancel.",
+      "noRenew": "no-renew",
+      "days": "{days}d",
+      "enterprisePerMonth": "· {price}/mo"
+    },
+    "tenants": {
+      "title": "Tenants ({count})",
+      "subtitle": "See, edit, activate/deactivate, or delete anything.",
+      "searchPlaceholder": "Search name, slug, phone, email…",
+      "since": "since {date}"
+    },
+    "detail": {
+      "back": "← All tenants",
+      "noPhone": "no phone",
+      "noEmail": "no email",
+      "plan": "Plan",
+      "mrr": "MRR",
+      "paidTotal": "Paid total",
+      "customers": "Customers",
+      "appointments": "Appointments",
+      "subTitle": "Subscription — edit anything",
+      "subMeta": "Started {started} · Ends {ends} · Auto-renew {renew} · Team seats: {seats}",
+      "invoicesTitle": "Invoices ({count}) — {paid} paid",
+      "noInvoices": "No invoices yet — save the subscription with invoice, or add one manually above.",
+      "apptsTitle": "Recent appointments ({count})",
+      "apptsHint": "Rescue only: reopen a mistakenly completed booking (removes its points).",
+      "noAppointments": "No appointments yet.",
+      "membersTitle": "Members ({count})",
+      "memberMeta": "{role} · {status}",
+      "noMembers": "No members."
+    },
+    "login": {
+      "restricted": "Restricted area",
+      "email": "Email",
+      "password": "Password",
+      "signIn": "Sign in",
+      "signingIn": "Signing in…",
+      "loginFailed": "Login failed"
+    },
+    "editor": {
+      "plan": "Plan",
+      "planFree": "Free",
+      "planPro": "Basic (= pro, 800)",
+      "planAi": "AI Growth (= ai, 1200)",
+      "planEnterprise": "Enterprise (custom)",
+      "billing": "Billing period",
+      "monthly": "Monthly",
+      "semiannual": "Semiannual −20%",
+      "annual": "Annual −40%",
+      "status": "Status",
+      "enterprisePrice": "Enterprise monthly price (EGP)",
+      "enterprisePricePh": "e.g. 2500",
+      "start": "Start (optional)",
+      "end": "End (optional)",
+      "notes": "Notes (what did you add for this enterprise shop?)",
+      "notesPh": "Custom features, seats, deal terms…",
+      "withInvoice": "Create invoice for this cycle (adds to revenue automatically)",
+      "save": "Save subscription",
+      "savedWithInvoice": "Saved + invoice created.",
+      "saved": "Saved.",
+      "enterAmount": "Enter an amount"
+    },
+    "creator": {
+      "amount": "Amount (EGP)",
+      "status": "Status",
+      "method": "Method",
+      "add": "Add invoice",
+      "enterAmount": "Enter an amount"
+    },
+    "rowActions": {
+      "markPaid": "Mark paid",
+      "pending": "Pending",
+      "delete": "Delete",
+      "confirmDelete": "Delete this invoice?"
+    },
+    "tenantActions": {
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "softDelete": "Soft-delete",
+      "hardDelete": "Hard delete",
+      "confirmSoft": "Deactivate this tenant?",
+      "confirmHard": "Permanently DELETE this tenant and ALL its data? This cannot be undone.",
+      "edit": "Edit",
+      "name": "Business name",
+      "phone": "Phone",
+      "email": "Email",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "referral": {
+      "confirm": "Mark {amount} EGP to {name} as paid?",
+      "meta": "Referred {business} · {amount} EGP · {date}",
+      "phone": "Phone",
+      "email": "Email",
+      "whatsapp": "WhatsApp chat",
+      "noPhone": "No phone number — WhatsApp unavailable",
+      "markPaid": "Mark as paid"
+    },
+    "quick": {
+      "months": "Months to extend"
+    },
+    "reopen": {
+      "button": "Reopen",
+      "confirm": "Reopen this completed booking? Its spend points will be removed."
+    },
+    "act": {
+      "extend": "extend",
+      "renew": "renew",
+      "cancel": "cancel",
+      "reactivate": "reactivate",
+      "expire": "expire",
+      "toggle_renew": "toggle_renew",
+      "confirm": "Run action \"{action}\"?",
+      "confirmQuick": "Run \"{action}\"?"
+    }
+  },
+  "pwa": {
+    "installTitle": "Install LastTouch",
+    "installBody": "Add LastTouch to your home screen for a faster, app-like experience.",
+    "installButton": "Install app",
+    "installInstalled": "LastTouch is installed",
+    "installIosHint": "On iPhone or iPad, tap the Share button and choose “Add to Home Screen” to install LastTouch.",
+    "notificationsTitle": "Push notifications",
+    "notificationsBody": "Get instant booking confirmations and reminders, even when the app is closed.",
+    "enableNotifications": "Enable notifications",
+    "notificationsEnabling": "Enabling…",
+    "notificationsEnabled": "Notifications are on",
+    "disableNotifications": "Turn off",
+    "notificationsDenied": "Notifications are blocked in your browser settings. Enable them for LastTouch from your browser site settings.",
+    "notificationsUnsupported": "This browser does not support push notifications. Try Chrome, Edge, or Safari.",
+    "notificationsError": "Could not enable notifications. Please try again.",
+    "offlineTitle": "You are offline",
+    "offlineBody": "Check your internet connection and try again. Cached pages stay available while you are offline.",
+    "offlineRetry": "Try again",
+    "notifications": {
+      "bookingTitle": "Booking confirmed",
+      "bookingTitleReceived": "Booking received",
+      "bookingBody": "{business} · {services} · {time}",
+      "bookingWorkerBody": "{business} · {name} · {services} · {time}",
+      "checkInTitle": "Worker checked in",
+      "checkInBody": "{business} · {date} {time}",
+      "checkOutTitle": "Worker checked out",
+      "checkOutBody": "{business} · {date} {time}",
+      "reminderTitle": "Your appointment is soon",
+      "reminderBody": "{business} · {time} in {mins} min",
+      "morningReminderTitle": "Good morning! Your appointment today",
+      "morningReminderBody": "{business} at {time}. See you soon!",
+      "noShowTitle": "No-show recorded",
+      "noShowBody": "The appointment with {business} has been marked as no-show.",
+      "cancelledTitle": "Booking cancelled",
+      "cancelledBody": "{business} cancelled your appointment.",
+      "rescheduledTitle": "Appointment rescheduled",
+      "rescheduledBody": "{business} moved your appointment to {date} {time}."
+    }
   }
 }
