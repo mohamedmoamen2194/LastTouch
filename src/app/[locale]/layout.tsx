@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { AppProviders } from "@/components/providers";
 import "../globals.css";
 import { cn } from "@/lib/utils";
+import { NotificationPermissionPrompt } from "@/components/pwa/notification-permission";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({
@@ -81,6 +82,7 @@ export default async function LocaleLayout({
     <html lang={langs[locale]} dir={dir} className={cn(inter.variable, grotesk.variable, arabic.variable)}>
       <body>
         <AppProviders locale={locale} messages={messages}>{children}</AppProviders>
+        <NotificationPermissionPrompt />
       </body>
     </html>
   );

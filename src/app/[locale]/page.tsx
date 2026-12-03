@@ -28,6 +28,7 @@ import { FilterSelects } from "@/components/marketplace/filter-selects";
 import { StoreCard } from "@/components/marketplace/store-card";
 import { cn } from "@/lib/utils";
 import { InstallAppButton } from "@/components/pwa/install-app-button";
+import { NotificationPermissionPrompt } from "@/components/pwa/notification-permission";
 
 export const dynamic = "force-dynamic";
 
@@ -307,9 +308,6 @@ export default async function MarketplaceHome({
             <QuickRebookRow items={quickRebook} />
             <ForYouRow stores={forYou} locale={locale} />
             <ContinueRow />
-            <div className="mt-6">
-              <InstallAppButton />
-            </div>
           </>
         ) : (
           <>
@@ -368,6 +366,10 @@ export default async function MarketplaceHome({
         </section>
           </>
         )}
+
+        <div className="mt-6">
+          <InstallAppButton />
+        </div>
       </div>
 
       <MarketplaceFooter locale={locale} />
