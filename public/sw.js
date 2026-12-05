@@ -1,6 +1,6 @@
 /* LastTouch service worker — app shell, offline fallback, and web push. */
 
-const VERSION = "lasttouch-v1";
+const VERSION = "lasttouch-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URLS = ["/en/offline", "/ar/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
 
@@ -45,6 +45,7 @@ function isStaticAsset(url) {
   return (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
+    url.pathname === "/icon.svg" ||
     url.pathname === "/logo.svg" ||
     url.pathname === "/TAB.svg" ||
     url.pathname === "/hero.jpg" ||
