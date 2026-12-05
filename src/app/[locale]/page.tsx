@@ -23,7 +23,6 @@ import { NearbyToggle } from "@/components/marketplace/nearby-toggle";
 import { MarketplaceSearch } from "@/components/marketplace/search-bar";
 import { HotDeals } from "@/components/marketplace/hot-deals";
 import { SectionSeparator } from "@/components/marketplace/section-separator";
-import { MarketplaceFooter } from "@/components/marketplace/footer";
 import { FilterSelects } from "@/components/marketplace/filter-selects";
 import { StoreCard } from "@/components/marketplace/store-card";
 import { cn } from "@/lib/utils";
@@ -182,7 +181,7 @@ export default async function MarketplaceHome({
     <main className="mp-bg flex min-h-screen min-h-dvh flex-col text-[#191c1e]" style={{ "--mp-accent": accent } as Record<string, string>}>
       <MarketplaceTopbar signedIn={Boolean(userId)} />
 
-      <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] min-h-[calc(100dvh-3.5rem)] w-full max-w-7xl flex-1 flex-col gap-6 px-4 pb-10 pt-6 md:min-h-[calc(100vh-4rem)] md:min-h-[calc(100dvh-4rem)] md:px-8 md:pt-10">
+      <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] min-h-[calc(100dvh-3.5rem)] w-full max-w-7xl flex-1 flex-col gap-6 px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-6 md:min-h-[calc(100vh-4rem)] md:min-h-[calc(100dvh-4rem)] md:px-8 md:pt-10">
         {/* Hero banner */}
         <section className="relative h-52 overflow-hidden rounded-3xl sm:h-64 md:h-80">
           <Image
@@ -370,8 +369,6 @@ export default async function MarketplaceHome({
           </>
         )}
       </div>
-
-      <MarketplaceFooter locale={locale} />
 
       <MarketplaceTabs guest={!userId} />
     </main>

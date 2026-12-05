@@ -5,7 +5,6 @@ import { History, Star } from "lucide-react";
 import { getOptionalUserId } from "@/lib/auth/session";
 import { getClientBookings, getClientProfile, getClientPointsTotal, clientAccentForGender } from "@/lib/marketplace/client";
 import { MarketplaceTabs } from "@/components/marketplace/tabs";
-import { MarketplaceFooter } from "@/components/marketplace/footer";
 import { ManageBookingsList } from "@/components/marketplace/booking-manage-list";
 import { GuestBookingsPanel } from "@/components/marketplace/guest-bookings-panel";
 import { MarketplaceTopbar } from "@/components/marketplace/topbar";
@@ -38,7 +37,7 @@ export default async function HistoryPage({
   return (
     <main className="mp-bg flex min-h-screen min-h-dvh flex-col text-[#191c1e]" style={{ "--mp-accent": clientAccentForGender(profile?.gender) } as Record<string, string>}>
       <MarketplaceTopbar signedIn={Boolean(userId)} />
-      <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] min-h-[calc(100dvh-3.5rem)] w-full max-w-7xl flex-1 flex-col gap-4 px-4 pb-10 pt-6 md:min-h-[calc(100vh-4rem)] md:min-h-[calc(100dvh-4rem)] md:px-8">
+      <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] min-h-[calc(100dvh-3.5rem)] w-full max-w-7xl flex-1 flex-col gap-4 px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-6 md:min-h-[calc(100vh-4rem)] md:min-h-[calc(100dvh-4rem)] md:px-8">
         <div>
           <h1 className="text-2xl font-bold text-[#091426]">{t("historyTitle")}</h1>
           <p className="mt-0.5 text-sm text-[#45474c]">{t("historySubtitle")}</p>
@@ -75,8 +74,6 @@ export default async function HistoryPage({
           </>
         )}
       </div>
-
-      <MarketplaceFooter locale={locale} />
 
       <MarketplaceTabs guest={!userId} />
     </main>

@@ -3,12 +3,11 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/booking/logo";
 import { LangSwitcher } from "@/components/shared/lang-switcher";
-import { TopbarSignOut } from "@/components/marketplace/topbar-signout";
 
 /**
  * Shared top bar for all marketplace pages.
  * Guests: lang + own-a-store CTA + explicit Sign in button.
- * Signed-in clients: lang + sign out (no store CTA).
+ * Signed-in clients: lang only (sign out lives on the account page).
  * Solid background on phones (backdrop-blur over scrolling content drops
  * frames on mobile GPUs); blur only where the GPU can afford it (sm+).
  */
@@ -25,7 +24,7 @@ export async function MarketplaceTopbar({ signedIn }: { signedIn: boolean }) {
         </Link>
         <div className="flex items-center gap-2">
           <LangSwitcher />
-          {!signedIn ? (
+          {!signedIn && (
             <>
               <Link
                 href="/partners"
@@ -41,8 +40,6 @@ export async function MarketplaceTopbar({ signedIn }: { signedIn: boolean }) {
                 {ta("signIn")}
               </Link>
             </>
-          ) : (
-            <TopbarSignOut />
           )}
         </div>
       </div>
