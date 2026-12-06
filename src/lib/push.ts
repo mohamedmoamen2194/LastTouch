@@ -77,7 +77,13 @@ export async function sendPushToUsers(userIds: string[], payload: PushPayload): 
  * Expired browser subscriptions are removed automatically.
  */
 export async function sendPushToUser(userId: string, payload: PushPayload): Promise<number> {
-  const config = webPushConfig();
+  let config: ReturnType<typeof webPushConfig>;
+  try {
+    config = webPushConfig();
+  } catch (error) {
+    console.error("[push] Invalid VAPID configuration", error);
+    return 0;
+  }
   if (!config) return 0;
 
   const subscriptions = await db
@@ -120,6 +126,8 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
         await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, subscription.id));
         continue;
       }
+
+      console.error(`[push] Failed to deliver to user ${userId} (status ${statusCode || "unknown"})`, error);
 
       await db
         .update(pushSubscriptions)

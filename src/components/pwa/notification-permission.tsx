@@ -2,29 +2,30 @@
 
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
-import { useTranslations } from "next-intl";
-
-function hasNotificationPermission(): boolean {
-  if (typeof window === "undefined") return false;
-  return Notification.permission === "granted";
-}
-
-async function requestNotificationPermission(): Promise<boolean> {
-  if (typeof window === "undefined" || !("Notification" in window)) return false;
-  const result = await Notification.requestPermission();
-  return result === "granted";
-}
+import { useLocale, useTranslations } from "next-intl";
+import { ensurePushSubscription, isPushSupported } from "@/lib/push-client";
 
 export function NotificationPermissionPrompt({ className }: { className?: string }) {
   const t = useTranslations("pwa");
+  const locale = useLocale();
   const [showPrompt, setShowPrompt] = useState(false);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     try {
+      if (!isPushSupported()) {
+        setChecking(false);
+        return;
+      }
+
       const checkPermission = () => {
-        if (!hasNotificationPermission()) {
+        const permission = Notification.permission;
+        if (permission === "granted") {
+          // Permission alone does not create a push subscription. Re-sync it
+          // silently so existing subscribers actually receive notifications.
+          void ensurePushSubscription(locale).catch(() => {});
+        } else if (permission === "default") {
           setShowPrompt(true);
         }
         setChecking(false);
@@ -44,10 +45,10 @@ export function NotificationPermissionPrompt({ className }: { className?: string
     } catch (e) {
       setError(e instanceof Error ? e : new Error("Unknown error"));
     }
-  }, []);
+  }, [locale]);
 
   if (error) return null;
-  if (checking || !showPrompt || hasNotificationPermission()) return null;
+  if (checking || !showPrompt) return null;
 
   return (
     <div className={`fixed bottom-20 right-4 z-[9999] ${className ?? ""}`}>
@@ -60,12 +61,10 @@ export function NotificationPermissionPrompt({ className }: { className?: string
             <button
               onClick={async () => {
                 try {
-                  const granted = await requestNotificationPermission();
-                  if (granted) {
-                    setShowPrompt(false);
-                  }
+                  await ensurePushSubscription(locale);
+                  setShowPrompt(false);
                 } catch {
-                  // Ignore permission errors
+                  setShowPrompt(false);
                 }
               }}
               className="rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
