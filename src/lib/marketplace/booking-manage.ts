@@ -41,6 +41,7 @@ export type PublicManageBooking = {
   services: string[];
   serviceIds: string[];
   employeeName: string | null;
+  employeeId: string | null;
   homeVisit: boolean;
   homeAddress: string | null;
   homeCity: string | null;
@@ -103,6 +104,7 @@ async function mapRows(rows: any[], scope: "store" | "global"): Promise<PublicMa
       services: svcsBy.get(r.id) ?? [],
       serviceIds: svcIdsBy.get(r.id) ?? [],
       employeeName: r.employeeName ?? (r.employeeFirst ? `${r.employeeFirst} ${r.employeeLast ?? ""}`.trim() : null),
+      employeeId: r.employeeId ?? null,
       homeVisit: r.homeVisit ?? false,
       homeAddress: r.homeAddress ?? null,
       homeCity: r.homeCity ?? null,

@@ -1,12 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { avg, count, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { reviews } from "@/db/schema";
 import {
   listTenantEmployeesWithServices,
   resolveTenantForBooking,
 } from "@/modules/booking/domain/catalog";
+import { getStoreRating, getTenantWorkerRatings } from "@/modules/reviews/application/reviews";
 import { getThemeTokens } from "@/config/business-types";
 import { CheckinWidget } from "@/components/booking/checkin-widget";
 import { Logo } from "@/components/booking/logo";
@@ -60,12 +58,10 @@ export default async function CheckinPage({
     );
   }
 
-  const [employees, [ratingRow]] = await Promise.all([
+  const [employees, storeRating, workerRatings] = await Promise.all([
     listTenantEmployeesWithServices(tenant.id),
-    db
-      .select({ avg: avg(reviews.rating), count: count(reviews.id) })
-      .from(reviews)
-      .where(eq(reviews.tenantId, tenant.id)),
+    getStoreRating(tenant.id),
+    getTenantWorkerRatings(tenant.id),
   ]);
 
   return (
@@ -92,15 +88,15 @@ export default async function CheckinPage({
           slug={slug}
           theme={theme}
           businessName={tenant.businessName}
-          storeRating={
-            ratingRow && Number(ratingRow.count) > 0
-              ? { avg: Number(ratingRow.avg ?? 0), count: Number(ratingRow.count) }
-              : null
-          }
-          workers={employees.map((e) => ({
-            name: e.displayName ?? `${e.firstName}${e.lastName ? " " + e.lastName : ""}`,
-            rating: Number(e.rating ?? 0),
-          }))}
+          storeRating={storeRating.count > 0 ? storeRating : null}
+          workers={employees.map((e) => {
+            const rated = workerRatings.get(e.id);
+            return {
+              name: e.displayName ?? `${e.firstName}${e.lastName ? " " + e.lastName : ""}`,
+              rating: rated?.avg ?? Number(e.rating ?? 0),
+              count: rated?.count ?? 0,
+            };
+          })}
         />
       </section>
 

@@ -14,6 +14,7 @@ const bodySchema = z.object({
   appointmentId: z.string().uuid().optional(),
   employeeId: z.string().uuid().optional(),
   rating: z.number().int().min(1).max(5),
+  workerRating: z.number().int().min(1).max(5).optional(),
   comment: z.string().max(2000).optional(),
   guestToken: z.string().optional(),
 });

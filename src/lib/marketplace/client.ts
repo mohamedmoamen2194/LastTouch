@@ -97,6 +97,7 @@ export type ClientBooking = {
   price: number;
   services: string[];
   employeeName: string | null;
+  employeeId: string | null;
   homeVisit: boolean;
   homeAddress: string | null;
   homeCity: string | null;
@@ -168,6 +169,7 @@ export async function getClientBookings(
       employeeName: employees.displayName,
       employeeFirst: employees.firstName,
       employeeLast: employees.lastName,
+      employeeId: appointments.employeeId,
       homeVisit: appointments.homeVisit,
       homeAddress: appointments.homeAddress,
       homeCity: appointments.homeCity,
@@ -251,6 +253,7 @@ export async function getClientBookings(
       services: servicesByAppt.get(r.id) ?? [],
       employeeName:
         r.employeeName ?? (r.employeeFirst ? `${r.employeeFirst} ${r.employeeLast ?? ""}`.trim() : null),
+      employeeId: r.employeeId ?? null,
       homeVisit: r.homeVisit ?? false,
       homeAddress: r.homeAddress,
       homeCity: r.homeCity,

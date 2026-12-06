@@ -37,7 +37,7 @@ export function CheckinWidget({
   theme: ThemeTokens;
   businessName: string;
   storeRating: { avg: number; count: number } | null;
-  workers: { name: string; rating: number }[];
+  workers: { name: string; rating: number; count: number }[];
 }) {
   const t = useTranslations("checkin");
   const [deviceKey, setDeviceKey] = useState("");
@@ -236,7 +236,11 @@ export function CheckinWidget({
                 </span>
                 <span className="flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums" style={{ color: theme.primary }}>
                   <Star className="h-3.5 w-3.5" />
-                  {w.rating > 0 ? w.rating.toFixed(1) : t("noRating")}
+                  {w.count > 0
+                    ? `${w.rating.toFixed(1)} (${w.count})`
+                    : w.rating > 0
+                      ? w.rating.toFixed(1)
+                      : t("noRating")}
                 </span>
               </li>
             ))}

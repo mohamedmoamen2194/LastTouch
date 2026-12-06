@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarClock, CalendarDays, CheckCircle2, ChevronDown, Clock, ExternalLink, LogIn, LogOut, Star, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { bookingErrorMessage } from "@/lib/i18n/booking-errors";
+import { RatingForm } from "@/components/marketplace/rating-form";
 
 export type ManageBooking = {
   id: string;
@@ -23,6 +24,7 @@ export type ManageBooking = {
   price?: number;
   services: string[];
   employeeName?: string | null;
+  employeeId?: string | null;
   homeVisit?: boolean;
   homeAddress?: string | null;
   homeCity?: string | null;
@@ -68,11 +70,6 @@ function ScanPopup({ booking, onClose, onDone }: { booking: ManageBooking; onClo
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ action: "checked_in" | "checked_out"; visitId: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const [ratingBusy, setRatingBusy] = useState(false);
-  const [rated, setRated] = useState(false);
-  const [ratingError, setRatingError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -114,23 +111,6 @@ function ScanPopup({ booking, onClose, onDone }: { booking: ManageBooking; onClo
     }
   };
 
-  const submitRating = async () => {
-    if (!result || rating < 1) return;
-    setRatingBusy(true); setRatingError(null);
-    try {
-      const res = await fetch("/api/reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug: booking.slug, appointmentId: booking.id, visitId: result.visitId, rating, comment: comment.trim() || undefined, guestToken: booking.guestToken }),
-      });
-      const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Failed");
-      setRated(true);
-      onDone?.();
-    } catch (e) { setRatingError(bookingErrorMessage(t, e instanceof Error ? e.message : null)); }
-    finally { setRatingBusy(false); }
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
@@ -142,17 +122,23 @@ function ScanPopup({ booking, onClose, onDone }: { booking: ManageBooking; onClo
           <div className="py-3 text-center">
             <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
             <h3 className="mt-3 text-lg font-bold text-[#091426]">{result.action === "checked_out" ? t("scanDoneCompleted") : t("scanDoneCheckedIn")}</h3>
-            {result.action === "checked_out" && !rated && (
-              <div className="mt-4 rounded-2xl bg-[#f6f7f9] p-4 text-start">
+            {result.action === "checked_out" && (
+              <div className="mt-4 text-start">
                 <p className="text-sm font-semibold text-[#091426]">{t("rateVisit")}</p>
-                <p className="mt-0.5 text-xs text-[#45474c]">{t("rateVisitHint")}</p>
-                <div className="mt-3 flex justify-center gap-1">{[1,2,3,4,5].map((v)=>(<button key={v} type="button" onClick={()=>setRating(v)} className="p-1"><Star className={`h-7 w-7 ${v<=rating?"fill-amber-400 text-amber-400":"text-[#c5c6cd]"}`} /></button>))}</div>
-                <textarea value={comment} onChange={(e)=>setComment(e.target.value)} placeholder={t("rateVisitComment")} rows={2} className="mt-3 w-full rounded-xl border border-[#c5c6cd]/70 bg-white px-3 py-2 text-sm outline-none" />
-                {ratingError && <p className="mt-2 text-xs text-red-700">{ratingError}</p>}
-                <button type="button" onClick={()=>void submitRating()} disabled={ratingBusy||rating<1} className="mp-solid mt-3 w-full rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{ratingBusy?t("scanWorking"):t("submitRating")}</button>
+                <div className="mt-2">
+                  <RatingForm
+                    slug={booking.slug}
+                    appointmentId={booking.id}
+                    visitId={result.visitId}
+                    employeeId={booking.employeeId}
+                    employeeName={booking.employeeName}
+                    guestToken={booking.guestToken}
+                    onSubmitted={onDone}
+                    compact
+                  />
+                </div>
               </div>
             )}
-            {rated && <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{t("ratingThanks")}</p>}
             <button type="button" onClick={onClose} className="mt-4 w-full rounded-full border border-[#c5c6cd]/70 px-4 py-2.5 text-sm font-semibold text-[#091426]">{t("done")}</button>
           </div>
         ) : (
@@ -172,38 +158,6 @@ function ScanPopup({ booking, onClose, onDone }: { booking: ManageBooking; onClo
 
 function RatingPopup({ booking, onClose, onDone }: { booking: ManageBooking; onClose: () => void; onDone?: () => void }) {
   const t = useTranslations("client");
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const submit = async () => {
-    if (busy || rating < 1) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          slug: booking.slug,
-          appointmentId: booking.id,
-          rating,
-          comment: comment.trim() || undefined,
-          guestToken: booking.guestToken,
-        }),
-      });
-      const json = await res.json();
-      if (!json.success) throw new Error(json.message ?? "Failed");
-      setDone(true);
-      onDone?.();
-    } catch (e) {
-      setError(bookingErrorMessage(t, e instanceof Error ? e.message : null));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" onClick={onClose}>
@@ -215,29 +169,15 @@ function RatingPopup({ booking, onClose, onDone }: { booking: ManageBooking; onC
           </div>
           <button type="button" onClick={onClose} aria-label={t("close")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eff1f3] text-[#45474c]"><X className="h-4 w-4" /></button>
         </div>
-        {done ? (
-          <div className="py-3 text-center">
-            <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
-            <p className="mt-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{t("ratingThanks")}</p>
-            <button type="button" onClick={onClose} className="mt-4 w-full rounded-full border border-[#c5c6cd]/70 px-4 py-2.5 text-sm font-semibold text-[#091426]">{t("done")}</button>
-          </div>
-        ) : (
-          <div className="rounded-2xl bg-[#f6f7f9] p-4 text-start">
-            <p className="text-xs text-[#45474c]">{t("rateVisitHint")}</p>
-            <div className="mt-3 flex justify-center gap-1">
-              {[1, 2, 3, 4, 5].map((v) => (
-                <button key={v} type="button" onClick={() => setRating(v)} aria-label={`${v}`} className="p-1">
-                  <Star className={`h-9 w-9 ${v <= rating ? "fill-amber-400 text-amber-400" : "text-[#c5c6cd]"}`} />
-                </button>
-              ))}
-            </div>
-            <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("rateVisitComment")} rows={3} className="mt-3 w-full rounded-xl border border-[#c5c6cd]/70 bg-white px-3 py-2 text-sm outline-none" />
-            {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
-            <button type="button" onClick={() => void submit()} disabled={busy || rating < 1} className="mp-solid mt-3 w-full rounded-full px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-              {busy ? t("scanWorking") : t("submitRating")}
-            </button>
-          </div>
-        )}
+        <RatingForm
+          slug={booking.slug}
+          appointmentId={booking.id}
+          employeeId={booking.employeeId}
+          employeeName={booking.employeeName}
+          guestToken={booking.guestToken}
+          onSubmitted={onDone}
+        />
+        <button type="button" onClick={onClose} className="mt-3 w-full rounded-full border border-[#c5c6cd]/70 px-4 py-2.5 text-sm font-semibold text-[#091426]">{t("done")}</button>
       </div>
     </div>
   );

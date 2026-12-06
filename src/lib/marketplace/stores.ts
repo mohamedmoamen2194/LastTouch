@@ -1,4 +1,4 @@
-import { and, avg, count, desc, eq, inArray, min, sql } from "drizzle-orm";
+import { and, avg, count, desc, eq, inArray, isNull, min, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   locations,
@@ -106,7 +106,9 @@ export async function listMarketplaceStores(): Promise<MarketplaceStore[]> {
     .where(
       and(
         sql`${reviews.tenantId} IN (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`,
-        eq(reviews.status, "published"),
+        // Store rating only: exclude per-worker reviews and moderated ones.
+        isNull(reviews.employeeId),
+        notInArray(reviews.status, ["hidden", "reported"]),
       ),
     )
     .groupBy(reviews.tenantId);

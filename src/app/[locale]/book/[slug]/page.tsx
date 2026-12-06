@@ -1,12 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { MapPin, PauseCircle } from "lucide-react";
-import { avg, count, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { reviews } from "@/db/schema";
 import { resolveTenantForBooking, getTenantLocation, listTenantEmployeesWithServices, listTenantServices } from "@/modules/booking/domain/catalog";
 import { listActivePackagesForBooking } from "@/modules/booking/application/packages";
 import { listPublicProducts } from "@/modules/inventory/application/products";
+import { getStoreRating, getTenantWorkerRatings } from "@/modules/reviews/application/reviews";
 import { getBusinessTypeConfig, getThemeTokens } from "@/config/business-types";
 import { BookingWidget } from "@/components/booking/booking-widget";
 import { BookingTabs } from "@/components/booking/booking-tabs";
@@ -111,15 +109,13 @@ export default async function BookingPage({
     );
   }
 
-  const [employees, services, packages, products, [ratingRow], storeLocation] = await Promise.all([
+  const [employees, services, packages, products, storeRating, workerRatings, storeLocation] = await Promise.all([
     listTenantEmployeesWithServices(tenant.id),
     listTenantServices(tenant.id),
     listActivePackagesForBooking(tenant.id),
     listPublicProducts(tenant.id),
-    db
-      .select({ avg: avg(reviews.rating), count: count(reviews.id) })
-      .from(reviews)
-      .where(eq(reviews.tenantId, tenant.id)),
+    getStoreRating(tenant.id),
+    getTenantWorkerRatings(tenant.id),
     getTenantLocation(tenant.id),
   ]);
   const locationLabel = [storeLocation?.address, storeLocation?.city].filter(Boolean).join(" · ");
@@ -325,16 +321,16 @@ export default async function BookingPage({
             <section className="py-2">
               <RatingsView
                 theme={theme}
-                storeRating={
-                  ratingRow && Number(ratingRow.count) > 0
-                    ? { avg: Number(ratingRow.avg ?? 0), count: Number(ratingRow.count) }
-                    : null
-                }
-                workers={employees.map((e) => ({
-                  name: e.displayName ?? `${e.firstName}${e.lastName ? " " + e.lastName : ""}`,
-                  role: employeeLabel,
-                  rating: Number(e.rating ?? 0),
-                }))}
+                storeRating={storeRating.count > 0 ? storeRating : null}
+                workers={employees.map((e) => {
+                  const rated = workerRatings.get(e.id);
+                  return {
+                    name: e.displayName ?? `${e.firstName}${e.lastName ? " " + e.lastName : ""}`,
+                    role: employeeLabel,
+                    rating: rated?.avg ?? Number(e.rating ?? 0),
+                    count: rated?.count ?? 0,
+                  };
+                })}
               />
             </section>
           }
