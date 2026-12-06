@@ -9,6 +9,7 @@ import {
   customers,
   employees,
   referrals,
+  reviews,
   services,
   tenants,
   visits,
@@ -101,6 +102,8 @@ export type ClientBooking = {
   homeCity: string | null;
   /** True when a check-in is still open (client can check out + rate). */
   hasOpenVisit: boolean;
+  /** True when the client already rated this completed visit. */
+  hasReview: boolean;
   canCancel: boolean;
   canModify: boolean;
 };
@@ -200,6 +203,17 @@ export async function getClientBookings(
       : [];
   const openVisitIds = new Set(openVisitRows.map((v) => v.appointmentId));
 
+  // Reviews already left for these appointments, so the history cards can
+  // offer a rating only when the client has not rated yet.
+  const reviewRows =
+    rows.length > 0
+      ? await db
+          .select({ appointmentId: reviews.appointmentId })
+          .from(reviews)
+          .where(inArray(reviews.appointmentId, rows.map((r) => r.id)))
+      : [];
+  const reviewedIds = new Set(reviewRows.map((r) => r.appointmentId).filter(Boolean));
+
   const serviceRows =
     rows.length > 0
       ? await db
@@ -241,6 +255,7 @@ export async function getClientBookings(
       homeAddress: r.homeAddress,
       homeCity: r.homeCity,
       hasOpenVisit: openVisitIds.has(r.id),
+      hasReview: reviewedIds.has(r.id),
       canCancel: canModify,
       canModify,
     };

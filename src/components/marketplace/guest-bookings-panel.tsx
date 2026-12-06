@@ -62,7 +62,16 @@ export function GuestBookingsPanel({ slug, initialScope = "upcoming", showStoreL
           <Search className="h-4 w-4" />{busy ? t("scanWorking") : t("lookupAction")}
         </button>
       </div>
-      {loaded && (bookings.length ? <ManageBookingsList bookings={bookings} onRefresh={()=>void lookup()} scope={scope} showStoreLink={showStoreLink} rebook={scope==="history"} /> : <p className="py-4 text-center text-sm text-[#45474c]">{t("lookupEmpty")}</p>)}
+      {loaded && (
+        <ManageBookingsList
+          bookings={bookings}
+          onRefresh={()=>void lookup()}
+          scope={scope}
+          showStoreLink={showStoreLink}
+          rebook={scope==="history"}
+          emptyHint={<p className="py-4 text-center text-sm text-[#45474c]">{t("lookupEmpty")}</p>}
+        />
+      )}
     </div>
   );
 }

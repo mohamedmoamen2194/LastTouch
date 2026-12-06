@@ -6,6 +6,7 @@ import {
   appointments,
   customers,
   employees,
+  reviews,
   tenants,
   visits,
   type ClientArrivalStatus,
@@ -44,6 +45,8 @@ export type PublicManageBooking = {
   homeAddress: string | null;
   homeCity: string | null;
   hasOpenVisit: boolean;
+  /** True when the client already rated this completed visit. */
+  hasReview: boolean;
   canModify: boolean;
   canCancel: boolean;
   guestToken?: string;
@@ -62,11 +65,13 @@ export function canModifyNow(appt: { status: string; appointmentDate: Date; star
 async function mapRows(rows: any[], scope: "store" | "global"): Promise<PublicManageBooking[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
-  const [openVisitRows, svcRows] = await Promise.all([
+  const [openVisitRows, svcRows, reviewRows] = await Promise.all([
     db.select({ appointmentId: visits.appointmentId }).from(visits).where(and(inArray(visits.appointmentId, ids), eq(visits.status, "checked_in"))),
     db.select({ appointmentId: appointmentServices.appointmentId, name: appointmentServices.serviceNameSnapshot, serviceId: appointmentServices.serviceId }).from(appointmentServices).where(inArray(appointmentServices.appointmentId, ids)).orderBy(appointmentServices.sortOrder),
+    db.select({ appointmentId: reviews.appointmentId }).from(reviews).where(inArray(reviews.appointmentId, ids)),
   ]);
   const openVisitIds = new Set(openVisitRows.map((v) => v.appointmentId));
+  const reviewedIds = new Set(reviewRows.map((r) => r.appointmentId).filter(Boolean));
   const svcsBy = new Map<string, string[]>();
   const svcIdsBy = new Map<string, string[]>();
   for (const s of svcRows) {
@@ -102,6 +107,7 @@ async function mapRows(rows: any[], scope: "store" | "global"): Promise<PublicMa
       homeAddress: r.homeAddress ?? null,
       homeCity: r.homeCity ?? null,
       hasOpenVisit: openVisitIds.has(r.id),
+      hasReview: reviewedIds.has(r.id),
       canModify: mod,
       canCancel: mod,
       guestToken: token,

@@ -53,6 +53,15 @@ export async function createPublicReview(tenantId: string, input: ReviewInput, a
   }
   customerId = customerId ?? appt.customerId ?? null;
 
+  // One review per appointment. The visit unique index only covers checkout
+  // ratings, so also guard history-card ratings (which have no visitId).
+  const [existing] = await db
+    .select({ id: reviews.id })
+    .from(reviews)
+    .where(and(eq(reviews.tenantId, tenantId), eq(reviews.appointmentId, appointmentId)))
+    .limit(1);
+  if (existing) return { created: false, review: null };
+
   const [created] = await db
     .insert(reviews)
     .values({
